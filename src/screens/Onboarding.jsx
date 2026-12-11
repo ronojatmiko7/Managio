@@ -1,0 +1,97 @@
+import { useState } from 'react';
+import { registerTester } from '../beta.js';
+import { Logo, Lock, Building, Chat } from '../components/Icons.jsx';
+
+export function Login({ app }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const valid = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    await registerTester({ name, email });
+    app.go('culture');
+  };
+  return (
+    <form className="screen" style={{ paddingTop: 56, gap: 24 }} onSubmit={submit}>
+      <div className="auth-hide" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <Logo size={36} />
+        <span style={{ fontSize: '1.25rem', fontWeight: 700 }}>Managio</span>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <span className="founder" style={{ alignSelf: 'flex-start' }}>Program beta · Founding Member</span>
+        <h1 className="display">Gabung sebagai beta tester</h1>
+        <p className="body muted">Beta tester mendapat akses Founding Member: semua fitur Managio, termasuk fitur yang akan datang, gratis selamanya.</p>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Anda" autoComplete="name" required /></label>
+        <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required /></label>
+      </div>
+      <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan mulai'}</button>
+      <div className="tint auth-hide" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '14px 16px', borderRadius: 16 }}>
+        <Lock />
+        <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat. Data tim Anda tetap di perangkat ini. Yang kami terima hanya nama, email, dan penilaian Anda.</span>
+      </div>
+    </form>
+  );
+}
+
+export function Culture({ app }) {
+  const Option = ({ value, icon, title, sub }) => (
+    <button
+      className={`option${app.register === value ? ' selected' : ''}`}
+      aria-pressed={app.register === value}
+      onClick={() => app.setRegister(value)}
+    >
+      <span className="option-icon">{icon}</span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span className="strong">{title}</span>
+        <span className="small muted">{sub}</span>
+      </span>
+    </button>
+  );
+  return (
+    <div className="screen" style={{ paddingTop: 48, gap: 24 }}>
+      <div className="placeholder auth-hide" style={{ width: 128, height: 128, alignSelf: 'center' }}>Ilustrasi Mentor<br />pose menyambut</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h1 className="h1">Bagaimana Anda biasa bicara dengan tim?</h1>
+        <p className="body muted">Pilihan ini menentukan gaya bahasa di setiap naskah. Anda bisa mengubahnya kapan saja di menu Akun.</p>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Option value="formal" icon={<Building />} title="Formal" sub="Bapak, Ibu, Anda" />
+        <Option value="semi" icon={<Chat />} title="Semi-formal" sub="Mas, Mbak, kamu" />
+      </div>
+      <button className="btn" style={{ marginTop: 8 }} onClick={() => app.go('team')}>Lanjut</button>
+    </div>
+  );
+}
+
+// Desktop: brand panel on the left, form on the right. Mobile: form only.
+export function AuthLayout({ children }) {
+  return (
+    <div className="auth">
+      <aside className="auth-brand">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Logo size={40} />
+          <span style={{ fontSize: '1.375rem', fontWeight: 700 }}>Managio</span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }}>
+          <h1 style={{ margin: 0, fontSize: '2.75rem', lineHeight: '3.2rem', fontWeight: 700, letterSpacing: -0.6 }}>Tingkatkan kinerja tim Anda dengan metode yang tepat</h1>
+          <p className="body" style={{ fontSize: '1.125rem', lineHeight: 1.6, color: 'var(--text-2)' }}>
+            Untuk anak buah yang kinerjanya turun maupun yang kinerjanya bagus, Managio memberi Anda diagnosis, naskah percakapan, dan rencana aksi dalam satu menit.
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', maxWidth: 380 }}>
+            <Lock />
+            <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat. Data tim Anda tetap di perangkat ini. Yang kami terima hanya nama, email, dan penilaian Anda.</span>
+          </div>
+          <div className="placeholder" style={{ width: 180, height: 180 }}>Ilustrasi Mentor<br />pose menyambut</div>
+        </div>
+      </aside>
+      <div className="auth-main">{children}</div>
+    </div>
+  );
+}

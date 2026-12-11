@@ -1,0 +1,81 @@
+// Beta program: founding-member registration + ratings/feedback → Supabase (insert-only).
+// The publishable key is safe in the browser: row level security allows INSERT only, never SELECT.
+
+export const APP_VERSION = 'beta-0.1';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://bervlosjswfmqhxisikn.supabase.co';
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_sBZ0HOHgnNFMzG7LU4A0rg_ns6Oumq9';
+
+const K = { tester: 'managio.tester.v1', queue: 'managio.feedbackQueue.v1', asked: 'managio.asked.v1' };
+const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage optional */ } };
+
+const randomId = () => (crypto.randomUUID ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
+
+async function insert(table, row) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify(row),
+  });
+  // 409 = already registered (same tester_id): treat as success
+  if (!res.ok && res.status !== 409) throw new Error(`${table} ${res.status}`);
+}
+
+// ── Tester ───────────────────────────────────────────────
+export const getTester = () => read(K.tester, null);
+
+export async function registerTester({ name, email }) {
+  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), joinedAt: new Date().toISOString() };
+  write(K.tester, tester);
+  try {
+    await insert('managio_beta_testers', { tester_id: tester.id, name: tester.name, email: tester.email, user_agent: navigator.userAgent.slice(0, 400) });
+  } catch {
+    queue({ table: 'managio_beta_testers', row: { tester_id: tester.id, name: tester.name, email: tester.email } });
+  }
+  return tester;
+}
+
+// ── Feedback (with an offline queue so nothing is lost) ──
+function queue(item) { write(K.queue, [...read(K.queue, []), item]); }
+
+export async function flushQueue() {
+  const items = read(K.queue, []);
+  if (!items.length) return;
+  const left = [];
+  for (const it of items) {
+    try { await insert(it.table, it.row); } catch { left.push(it); }
+  }
+  write(K.queue, left);
+}
+
+export async function sendFeedback({ kind, rating, comment = '', topic, caseType, caseKey, outcome }) {
+  const t = getTester();
+  const row = {
+    tester_id: t?.id ?? 'anonymous',
+    tester_email: t?.email ?? null,
+    kind, rating,
+    comment: comment.trim().slice(0, 2000) || null,
+    topic: topic ?? null,
+    case_type: caseType ?? null,
+    case_key: caseKey ?? null,
+    outcome: outcome ?? null,
+    app_version: APP_VERSION,
+    screen_width: window.innerWidth,
+  };
+  if (kind === 'nps') markNps();
+  try { await insert('managio_feedback', row); } catch { queue({ table: 'managio_feedback', row }); }
+}
+
+// ── When to ask (each prompt at most once per case; NPS once a week) ──
+export const wasAsked = (key) => Boolean(read(K.asked, {})[key]);
+export const markAsked = (key) => write(K.asked, { ...read(K.asked, {}), [key]: new Date().toISOString() });
+function markNps() { markAsked('nps-last'); }
+
+export function npsDue(hasCase) {
+  const t = getTester();
+  if (!t || !hasCase) return false;
+  const joined = Date.now() - new Date(t.joinedAt).getTime();
+  if (joined < 864e5) return false; // not on day one
+  const last = read(K.asked, {})['nps-last'];
+  return !last || Date.now() - new Date(last).getTime() > 7 * 864e5;
+}
