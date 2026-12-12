@@ -24,7 +24,7 @@ export default function Feedback({ app }) {
     return (
       <div className="screen center" style={{ gap: 16, padding: 32 }}>
         <CheckCircle fill="var(--good)" stroke="#FFFFFF" />
-        <h1 className="h1">Terima kasih, masukan Anda sudah terkirim.</h1>
+        <h1 className="h1">Terima kasih, review jujur Anda sudah terkirim.</h1>
         <p className="body muted" style={{ fontSize: '.9375rem' }}>Setiap masukan dibaca langsung oleh tim Managio dan menentukan apa yang kami perbaiki berikutnya.</p>
         <button className="btn" style={{ width: '100%' }} onClick={() => app.go('team')}>Kembali ke tim</button>
         <button className="btn ghost" onClick={() => { setSent(false); setTopic(null); setRating(null); setComment(''); }}>Kirim masukan lain</button>
@@ -64,7 +64,7 @@ export default function Feedback({ app }) {
       </fieldset>
 
       <label className="field">
-        Masukan Anda
+        Review jujur Anda
         <textarea className="note" rows={5} value={comment} onChange={(e) => setComment(e.target.value)}
           placeholder="Contoh: panduan percakapan untuk anggota tim yang tidak sependapat terasa terlalu panjang saat digunakan." />
       </label>
