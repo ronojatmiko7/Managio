@@ -4,7 +4,7 @@
 export const STATUS = {
   good: 'Sesuai jalur',
   watch: 'Perlu dipantau',
-  problem: 'Bermasalah',
+  problem: 'Kinerja turun',
   new: 'Belum ada sesi',
 };
 

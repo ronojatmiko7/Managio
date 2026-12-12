@@ -4,6 +4,7 @@ import { buildCase, fmtShort, todayLong, doneCount, ACTION_STEPS } from '../engi
 import { TESTING_MODE } from '../config.js';
 import { getTester, wasAsked, npsDue } from '../beta.js';
 import RatingCard from '../components/Rating.jsx';
+import FocusRail from '../components/FocusRail.jsx';
 import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
@@ -13,6 +14,9 @@ export function StatusChip({ status }) {
 export function BackButton({ onClick, label = 'Kembali' }) {
   return <button className="icon-btn" aria-label={label} onClick={onClick}><Back /></button>;
 }
+
+// Diagnosis outside the result screen reads as an indication about the situation, never a verdict on the person
+export const asIndikasi = (label = '') => `Indikasi: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 
 const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'A';
 
@@ -78,13 +82,17 @@ export function Team({ app }) {
           <span className="small muted" style={{ display: 'flex', alignItems: 'center', gap: 8, textTransform: 'capitalize' }}>
             {todayLong()}{TESTING_MODE && <span className="chip watch" style={{ fontSize: 11, textTransform: 'none' }}>Mode uji coba</span>}
           </span>
-          <h1 className="h1" style={{ fontSize: '1.625rem' }}>Tim Anda</h1>
+          <h1 className="h1">Tim Anda</h1>
         </div>
         <div className="mobile-only" style={{ display: 'flex', gap: 8 }}>
           <button className="icon-btn" aria-label="Beri masukan" onClick={() => app.go('feedback')}><Chat /></button>
           <button className="icon-btn strong" style={{ color: 'var(--primary-pressed)' }} aria-label="Akun" onClick={() => app.go('account')}>{initialsOf(getTester()?.name)}</button>
         </div>
       </div>
+
+      <FocusRail eyebrow="Fokus manajemen" title="Tim yang baik dimulai dari perhatian yang tepat.">
+        Satu langkah kecil yang dilakukan dengan konsisten.
+      </FocusRail>
 
       {app.saved && !talkMember && (
         <div className="toast" role="status">
@@ -114,7 +122,7 @@ export function Team({ app }) {
       </div>
 
       {!mine && (
-        <div className="soft caption" style={{ color: 'var(--text-2)', borderRadius: 16 }}>
+        <div className="soft caption" style={{ color: 'var(--text-2)' }}>
           <span className="strong">Tim contoh.</span> Nama, angka, dan riwayat di sini fiktif. Gunakan untuk melihat cara kerja aplikasi. Tim contoh tidak pernah muncul saat Anda memulai sesi.
         </div>
       )}
@@ -157,29 +165,29 @@ export function Team({ app }) {
       ) : (
         <>
           <h2 className="h2" style={{ marginTop: 4 }}>Semua anggota</h2>
-          <div className="member-grid">
+          <div className="card member-list" style={{ boxShadow: 'none' }}>
             {list.map((m) => (
-              <button key={m.id} className="card member" onClick={() => app.openMember(m.id)}>
+              <button key={m.id} className="member" onClick={() => app.openMember(m.id)}>
                 <span className="member-top">
                   <span className="avatar" style={{ width: 44, height: 44, fontSize: '.9375rem' }}>{m.initials}</span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
                     <span className="strong">{m.name}</span>
-                    <span className="caption muted">{m.role}</span>
+                    <span className="caption muted">{m.role ? `Anggota tim · ${m.role}` : 'Anggota tim'}</span>
                   </span>
                   <StatusChip status={m.status} />
                 </span>
                 <span className="member-bottom caption muted">
-                  <span className="strong" style={{ color: 'var(--text-2)' }}>{m.label}</span>
+                  <span className="strong" style={{ color: 'var(--text-2)' }}>{m.case ? asIndikasi(m.label) : m.label}</span>
                   <span>{memberMeta(m)}</span>
                 </span>
               </button>
             ))}
-            {mine && (
-              <button className="btn dashed" style={{ minHeight: 64 }} onClick={() => app.openAdd(false)}>
-                <Plus color="var(--primary-pressed)" />Tambah anggota tim
-              </button>
-            )}
           </div>
+          {mine && (
+            <button className="btn dashed" style={{ minHeight: 64 }} onClick={() => app.openAdd(false)}>
+              <Plus color="var(--primary-pressed)" />Tambah anggota tim
+            </button>
+          )}
         </>
       )}
     </div>
@@ -246,7 +254,7 @@ export function Profile({ app }) {
   const history = c ? [
     ...(m.case.closed ? [[fmtShort(m.case.closedAt ?? m.case.createdAt), `Hasil: dinilai berhasil`]] : []),
     ...c.plan.slice(0, ACTION_STEPS).filter((_, i) => m.case.ticks[i]).map((p) => [p.date, `Selesai: ${p.text}`]).reverse(),
-    [fmtShort(m.case.createdAt), `Diagnosis: ${c.label}`],
+    [fmtShort(m.case.createdAt), asIndikasi(c.label)],
     [fmtShort(m.case.createdAt), c.sessionLabel],
   ] : [];
 
@@ -258,13 +266,13 @@ export function Profile({ app }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="avatar" style={{ width: 60, height: 60, fontSize: '1.25rem' }}>{m.initials}</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <h1 className="h1" style={{ fontSize: '1.375rem' }}>{m.name}</h1>
+              <h1 className="h1">{m.name}</h1>
               <span className="small muted">{m.role}</span>
             </div>
           </div>
           <div className="chips">
             <StatusChip status={m.status} />
-            {m.case && <span className="chip brand">{m.label}</span>}
+            {m.case && <span className="chip brand">{asIndikasi(m.label)}</span>}
             {m.example && <span className="chip neutral">Data contoh</span>}
           </div>
 
@@ -272,7 +280,7 @@ export function Profile({ app }) {
             <div className="card pad" style={{ display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'none' }}>
               <span className="strong">Ringkasan perkembangan</span>
               <dl className="snapshot">
-                <dt>Diagnosis terakhir</dt><dd>{c.label}</dd>
+                <dt>Indikasi terakhir</dt><dd>{c.label}</dd>
                 <dt>Percakapan</dt><dd>{m.case.ticks[0] ? 'Sudah dilakukan' : `Belum · rencana ${c.plan[0].date}`}</dd>
                 <dt>Langkah</dt><dd>{doneCount(m.case)} dari {ACTION_STEPS} selesai</dd>
                 <dt>{m.case.closed ? 'Hasil' : 'Langkah berikutnya'}</dt>

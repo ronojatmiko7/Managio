@@ -147,7 +147,7 @@ export function Result({ app }) {
       <Stepper kase={m.case} screen="result" />
 
       <div className="result-grid">
-        <div className="tint span-all" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 24, padding: 20, background: isUnder ? 'var(--primary-tint)' : 'var(--good-tint)' }}>
+        <div className="tint span-all" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 20, padding: 20, background: isUnder ? 'var(--primary-tint)' : 'var(--good-tint)' }}>
           <span className="chip on-tint" style={{ alignSelf: 'flex-start', fontSize: '.8125rem', color: isUnder ? 'var(--primary-pressed)' : 'var(--good-text)' }}>{c.label}</span>
           <h1 className="h1" style={{ fontSize: '1.375rem', lineHeight: '1.8rem' }}>{c.title}</h1>
           <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu pakai mode bicara saat bertemu {first}.</p>

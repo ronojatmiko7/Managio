@@ -27,3 +27,29 @@ To test on your phone over the same Wi-Fi: `npm run dev -- --host`, then open th
 | `src/App.jsx` | Screen state and navigation |
 | `src/screens/` | Onboarding, Team, Case (paywall → quiz → result → live), Follow-up, Landing |
 | `src/components/Icons.jsx` | Duotone icon set |
+| `src/components/FocusRail.jsx` | Indigo Focus Rail, the signature element for one meaningful message per screen |
+
+## Product principles
+
+**The one rule:** a feature earns its place only if it makes the manager's next action easier. Never add a step to the manager's problem. Replace a step that already exists, or better, remove one.
+
+1. **Easy to start.** Useful guidance in under three minutes.
+2. **Easy to apply.** Every output answers three questions: what should I understand, what should I say, what should I do next.
+3. **Easy to continue.** The manager always knows when and how to follow up.
+
+The app can weigh several causes behind the scenes. The manager sees one likely situation, one script and one plan of three steps.
+
+**Safeguards that stay, however simple the product gets:**
+- Diagnoses about a person read as an indication ("Indikasi: …"). Status chips describe performance ("Kinerja turun").
+- No disciplinary step from a single quick diagnosis. The SP guide appears only after a firm conversation has not worked, and always routes through HRD.
+- A completed conversation does not count as a solved problem. Follow-up asks whether the person actually improved.
+
+## Design system 2.0 (Quiet Confidence)
+
+Tokens live in `:root` in `src/styles.css`, with a matching dark-mode block that follows the phone's setting.
+
+- **Color:** indigo `#5B5BD6` is the brand. Green, amber and red only ever mean status.
+- **Type:** 36 / 28 / 20 / 15 / 13 / 12 (display, h1, h2, body, small, label), in rem so it follows the phone's text size. Inputs stay at 16px so iOS does not zoom.
+- **Radius:** 999px for chips, status, avatars and round icon buttons. 12px buttons and inputs, 16px cards, 20px hero panels, 8px small icon tiles.
+- **Spacing:** 4px base. Card padding 20px.
+- **Rules:** one H1 per screen, no cards inside cards, lists of people sit in one grouped container, the Focus Rail appears only for a meaningful message, Live Mode stays dark.

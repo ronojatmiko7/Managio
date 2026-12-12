@@ -4,7 +4,7 @@ import { CHALLENGE_QUIZ, CHALLENGES, scoreChallenge } from '../landingQuiz.js';
 import { Logo, Lock, CheckCircle } from '../components/Icons.jsx';
 
 const HEADLINE = 'Tingkatkan kinerja tim Anda dengan metode yang tepat';
-const stepNum = { width: 36, height: 36, borderRadius: 12, background: 'var(--primary-tint)', color: 'var(--primary-pressed)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
+const stepNum = { width: 36, height: 36, borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary-pressed)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
 
 export default function Landing() {
   const [q, setQ] = useState(0);
@@ -46,7 +46,7 @@ export default function Landing() {
             <div style={{ width: 280, borderRadius: 40, background: '#1F1E2E', padding: 10, boxShadow: '0 24px 60px rgba(31,30,46,.22)' }}>
               <div style={{ borderRadius: 32, background: 'var(--bg)', padding: '22px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span className="caption strong muted" style={{ textAlign: 'center' }}>Hasil untuk Dimas</span>
-                <div className="tint" style={{ padding: 14, borderRadius: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="tint" style={{ padding: 14, borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <span className="chip on-tint" style={{ alignSelf: 'flex-start', fontSize: 11 }}>Mampu, belum mau</span>
                   <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 700 }}>Dimas mampu. Yang turun adalah kemauannya.</span>
                 </div>
@@ -84,7 +84,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="kuis" className="card lp-quiz" style={{ padding: 20, borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 16, scrollMarginTop: 16 }}>
+        <section id="kuis" className="card lp-quiz" style={{ padding: 20, borderRadius: 20, display: 'flex', flexDirection: 'column', gap: 16, scrollMarginTop: 16 }}>
           {!result ? (
             <>
               <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Apa tantangan terbesar Anda sebagai pemimpin?</span>
@@ -124,7 +124,7 @@ export default function Landing() {
           )}
         </section>
 
-        <section className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 24, borderRadius: 24 }}>
+        <section className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 24, borderRadius: 20 }}>
           <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
           <h2 className="h1">Gratis selamanya untuk beta tester</h2>
           <p className="body" style={{ color: 'var(--text-2)' }}>Selama program beta, setiap beta tester mendapat semua fitur Managio, termasuk fitur yang akan datang, tanpa biaya dan tanpa batas waktu. Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi.</p>
@@ -135,7 +135,7 @@ export default function Landing() {
         </section>
 
         <div className="lp-trust">
-          <section className="card" style={{ padding: 20, borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
+          <section className="card" style={{ padding: 20, borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
             <h2 className="h2" style={{ fontSize: '1.25rem' }}>Siapa di balik Managio</h2>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
               <div className="placeholder" style={{ width: 64, height: 64, fontSize: 10, padding: 6 }}>Foto<br />Rono</div>
