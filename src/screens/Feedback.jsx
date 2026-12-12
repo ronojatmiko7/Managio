@@ -11,12 +11,13 @@ export default function Feedback({ app }) {
   const [rating, setRating] = useState(null);
   const [comment, setComment] = useState('');
   const [sent, setSent] = useState(false);
+  const [consent, setConsent] = useState(false);
   const ready = topic && rating && comment.trim().length >= 3;
 
   const submit = (e) => {
     e.preventDefault();
     if (!ready) return;
-    sendFeedback({ kind: 'general', rating, comment, topic });
+    sendFeedback({ kind: 'general', rating, comment, topic, testimonialConsent: consent });
     setSent(true);
   };
 
@@ -27,7 +28,7 @@ export default function Feedback({ app }) {
         <h1 className="h1">Terima kasih, masukan Anda sudah terkirim.</h1>
         <p className="body muted" style={{ fontSize: '.9375rem' }}>Setiap masukan dibaca langsung oleh tim Managio dan menentukan apa yang kami perbaiki berikutnya.</p>
         <button className="btn" style={{ width: '100%' }} onClick={() => app.go('team')}>Kembali ke tim</button>
-        <button className="btn ghost" onClick={() => { setSent(false); setTopic(null); setRating(null); setComment(''); }}>Kirim masukan lain</button>
+        <button className="btn ghost" onClick={() => { setSent(false); setTopic(null); setRating(null); setComment(''); setConsent(false); }}>Kirim masukan lain</button>
       </div>
     );
   }
@@ -69,6 +70,10 @@ export default function Feedback({ app }) {
           placeholder="Contoh: panduan percakapan untuk anggota tim yang tidak sependapat terasa terlalu panjang saat digunakan." />
       </label>
       <span className="caption muted">Hindari menyebut nama anggota tim Anda.</span>
+      <label className="consent">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span className="small" style={{ color: 'var(--text-2)' }}>Saya bersedia nama, jabatan, dan perusahaan saya ditampilkan bersama review ini sebagai testimoni di landing page Managio.</span>
+      </label>
       <button type="submit" className="btn" disabled={!ready}>Kirim masukan</button>
     </form>
   );
