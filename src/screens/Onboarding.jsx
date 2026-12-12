@@ -57,11 +57,11 @@ export function Culture({ app }) {
       <div className="placeholder auth-hide" style={{ width: 128, height: 128, alignSelf: 'center' }}>Ilustrasi Mentor<br />pose menyambut</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h1 className="h1">Bagaimana Anda biasa bicara dengan tim?</h1>
-        <p className="body muted">Pilihan ini menentukan gaya bahasa di setiap naskah. Anda bisa mengubahnya kapan saja di menu Akun.</p>
+        <p className="body muted">Pilihan ini menentukan sapaan dalam naskah percakapan. Anda bisa mengubahnya kapan saja melalui menu Akun.</p>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <Option value="formal" icon={<Building />} title="Formal" sub="Bapak, Ibu, Anda" />
-        <Option value="semi" icon={<Chat />} title="Semi-formal" sub="Mas, Mbak, kamu" />
+        <Option value="formal" icon={<Building />} title="Formal" sub="Menggunakan sapaan “Anda” sepanjang naskah." />
+        <Option value="semi" icon={<Chat />} title="Semi-formal" sub="Menggunakan nama depan dan sapaan “kamu” sepanjang naskah." />
       </div>
       <button className="btn" style={{ marginTop: 8 }} onClick={() => app.go('team')}>Lanjut</button>
     </div>
@@ -80,7 +80,7 @@ export function AuthLayout({ children }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }}>
           <h1 style={{ margin: 0, fontSize: '2.75rem', lineHeight: '3.2rem', fontWeight: 700, letterSpacing: -0.6 }}>Tingkatkan kinerja tim Anda dengan metode yang tepat</h1>
           <p className="body" style={{ fontSize: '1.125rem', lineHeight: 1.6, color: 'var(--text-2)' }}>
-            Untuk anak buah yang kinerjanya turun maupun yang kinerjanya bagus, Managio memberi Anda diagnosis, naskah percakapan, dan rencana aksi dalam satu menit.
+            Untuk anggota tim yang kinerjanya menurun maupun yang perform, Managio membantu Anda memahami situasi, menyiapkan percakapan, dan menentukan langkah berikutnya dalam waktu singkat.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
