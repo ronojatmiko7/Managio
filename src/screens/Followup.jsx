@@ -97,7 +97,6 @@ export function Done({ app }) {
   const c = buildCase(m, app.formal);
   return (
     <div className="screen center" style={{ gap: 18, padding: 32 }}>
-      <div className="placeholder" style={{ width: 160, height: 160 }}>Ilustrasi Mentor<br />pose jempol</div>
       <span className="chip good">Sesi selesai</span>
       <h1 className="h1">{c.doneTitle}</h1>
       <p className="body muted" style={{ fontSize: '.9375rem' }}>{c.doneBody}</p>

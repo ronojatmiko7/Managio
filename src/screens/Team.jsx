@@ -153,7 +153,6 @@ export function Team({ app }) {
 
       {list.length === 0 ? (
         <div className="card pad" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14, padding: 28, boxShadow: 'none' }}>
-          <div className="placeholder" style={{ width: 112, height: 112 }}>Ilustrasi Mentor<br />pose menyambut</div>
           <h2 className="h2">Tambahkan anggota tim pertama Anda</h2>
           <p className="small muted" style={{ margin: 0, maxWidth: 380 }}>Cukup nama dan jabatannya. Setelah itu Anda bisa memulai sesi untuk anggota tim yang kinerjanya turun atau yang kinerjanya bagus.</p>
           <button className="btn" onClick={() => app.openAdd(false)}><Plus color="var(--on-primary)" />Tambah anggota tim</button>
@@ -210,7 +209,6 @@ export function Soon({ kind }) {
   const learn = kind === 'learn';
   return (
     <div className="screen center with-nav" style={{ gap: 18, padding: '32px 32px 120px' }}>
-      <div className="placeholder" style={{ width: 140, height: 140 }}>Ilustrasi Mentor<br />pose berpikir</div>
       <span className="chip brand">Segera hadir</span>
       <h1 className="h1">{learn ? 'Belajar segera hadir' : 'Progres segera hadir'}</h1>
       <p className="body muted">

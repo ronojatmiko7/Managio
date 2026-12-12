@@ -138,7 +138,7 @@ export default function Landing() {
           <section className="card" style={{ padding: 20, borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
             <h2 className="h2" style={{ fontSize: '1.25rem' }}>Siapa di balik Managio</h2>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              <div className="placeholder" style={{ width: 64, height: 64, fontSize: 10, padding: 6 }}>Foto<br />Rono</div>
+              <img src="/rono.jpg" alt="Rono Jatmiko" width={72} height={72} style={{ borderRadius: 999, objectFit: 'cover', flexShrink: 0 }} />
               <span style={{ fontSize: '.9375rem', lineHeight: 1.45 }}>Rono Jatmiko, lulusan Psikologi UI, 16+ tahun sebagai konsultan manajemen dan trainer leadership, mantan Head of L&amp;D EY Indonesia.</span>
             </div>
             <span className="small muted">Panduan di aplikasi merujuk pada Skill/Will Matrix (Max Landsberg), model DISC (William Moulton Marston), dan Behavior Engineering Model (Thomas Gilbert). Hasilnya merupakan panduan awal untuk memahami situasi, sehingga tetap perlu Anda pastikan melalui percakapan langsung.</span>

@@ -54,7 +54,6 @@ export function Culture({ app }) {
   );
   return (
     <div className="screen" style={{ paddingTop: 48, gap: 24 }}>
-      <div className="placeholder auth-hide" style={{ width: 128, height: 128, alignSelf: 'center' }}>Ilustrasi Mentor<br />pose menyambut</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h1 className="h1">Bagaimana Anda biasa bicara dengan tim?</h1>
         <p className="body muted">Pilihan ini menentukan sapaan dalam naskah percakapan. Anda bisa mengubahnya kapan saja melalui menu Akun.</p>
@@ -88,7 +87,6 @@ export function AuthLayout({ children }) {
             <Lock />
             <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat. Data tim Anda tetap di perangkat ini. Yang kami terima hanya nama, email, dan penilaian Anda.</span>
           </div>
-          <div className="placeholder" style={{ width: 180, height: 180 }}>Ilustrasi Mentor<br />pose menyambut</div>
         </div>
       </aside>
       <div className="auth-main">{children}</div>
