@@ -25,6 +25,13 @@ const REGISTER_KEY = 'managio.register.v1';
 // The team is cached in this browser and, once the manager signs in, synced to their Managio account.
 const loadRegister = () => { try { return localStorage.getItem(REGISTER_KEY) || 'formal'; } catch { return 'formal'; } };
 const loadTeam = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []; } catch { return []; } };
+const RESOLVED_UNDER = 'Kemampuan dan kemauannya sudah terlihat kembali';
+// Labels are recomputed from the saved answers, so wording changes reach existing sessions too
+const refreshLabels = (list) => (Array.isArray(list) ? list : []).map((m) => {
+  if (!m.case?.answers?.length) return m;
+  const label = m.case.closed && m.case.type === 'under' ? RESOLVED_UNDER : diagnose(m.case.type, m.case.answers).label;
+  return label === m.label ? m : { ...m, label };
+});
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 
 export default function App() {
@@ -34,7 +41,7 @@ export default function App() {
   const [register, setRegister] = useState(loadRegister);
   const [plan, setPlan] = useState('monthly');
   const [mode, setMode] = useState('mine'); // 'mine' | 'example'
-  const [myMembers, setMyMembers] = useState(loadTeam);
+  const [myMembers, setMyMembers] = useState(() => refreshLabels(loadTeam()));
   const [exampleMembers, setExampleMembers] = useState(EXAMPLE_MEMBERS);
   const [memberId, setMemberId] = useState(null);
   const [presetMember, setPresetMember] = useState(null);
@@ -48,6 +55,8 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [syncState, setSyncState] = useState('off'); // off | syncing | on | error
   const [profileRev, setProfileRev] = useState(0);
+  const nav = useRef(null);
+  if (nav.current === null) nav.current = [screen];
   const firstSave = useRef(true);
   const fromRemote = useRef(null); // updated_at of a team just pulled from the account
   const latest = useRef({ myMembers: [], register: 'formal' });
@@ -89,12 +98,12 @@ export default function App() {
           && (local.length === 0 || !localTs || new Date(row.updated_at) >= new Date(localTs));
         if (remoteWins) {
           fromRemote.current = row.updated_at;
-          setMyMembers(row.team);
+          setMyMembers(refreshLabels(row.team));
           if (row.settings?.register) setRegister(row.settings.register);
         }
         if (!getTester()) {
           saveTester(row?.profile ?? { id: userId, name: session.user.email?.split('@')[0] ?? '', email: session.user.email ?? '', joinedAt: new Date().toISOString() });
-          setScreen((sc) => (sc === 'login' ? 'team' : sc));
+          if (nav.current[nav.current.length - 1] === 'login') navigate('team', true);
         }
         if (!remoteWins) await pushUserData(userId, { team: local, profile: getTester(), settings: { register: latest.current.register } });
         if (!cancelled) setSyncState('on');
@@ -113,7 +122,21 @@ export default function App() {
     }, 1200);
     return () => clearTimeout(t);
   }, [myMembers, register, userId, syncState, profileRev]);
-  useEffect(() => { flushQueue(); }, []); // resend any feedback saved while offline
+  useEffect(() => { flushQueue(); }, []);
+  useEffect(() => {
+    window.history.replaceState({ managio: true, screen: nav.current[0], idx: 0 }, '');
+    const onPop = (e) => {
+      const st = e.state;
+      const idx = st?.managio ? st.idx : 0;
+      const target = st?.managio ? st.screen : nav.current[0];
+      nav.current = nav.current.slice(0, idx + 1);
+      nav.current[idx] = target;
+      if (target !== 'team') setSaved(false);
+      setScreen(target);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []); // resend any feedback saved while offline
 
   const all = [...myMembers, ...exampleMembers];
   const member = all.find((m) => m.id === memberId) ?? null;
@@ -122,7 +145,25 @@ export default function App() {
     if (id.startsWith('ex-')) setExampleMembers(apply); else setMyMembers(apply);
   };
 
-  const go = (next) => { if (next !== 'team') setSaved(false); setScreen(next); };
+  // Phone/browser back button walks back through screens instead of leaving the app.
+  // Moving to the screen right before the current one is treated as "back", so in-app back buttons and the phone's back stay in step.
+  const navigate = (next, replace = false) => {
+    const st = nav.current;
+    if (!replace && st.length >= 2 && st[st.length - 2] === next) { window.history.back(); return; }
+    // Team is the home screen: returning to it rewinds history instead of stacking another copy
+    const home = next === 'team' && !replace ? st.lastIndexOf('team') : -1;
+    if (home !== -1 && home < st.length - 1) { window.history.go(home - (st.length - 1)); return; }
+    if (replace) st[st.length - 1] = next; else st.push(next);
+    const entry = { managio: true, screen: next, idx: st.length - 1 };
+    if (replace) window.history.replaceState(entry, ''); else window.history.pushState(entry, '');
+    setScreen(next);
+  };
+  const go = (next) => {
+    if (next !== 'team') setSaved(false);
+    const cur = nav.current[nav.current.length - 1];
+    // Signup and a finished quiz are not places to go back to
+    navigate(next, cur === 'login' || cur === 'culture' || (cur === 'quiz' && next === 'result'));
+  };
   const beginQuiz = (id, type) => { setMemberId(id); setCaseType(type); setQ(0); setAnswers([]); go('quiz'); };
 
   const app = {
@@ -184,7 +225,7 @@ export default function App() {
     markResolved: (id) => {
       updateMember(id, (m) => ({
         status: 'good',
-        label: m.case.type === 'under' ? 'Kemampuan dan kemauannya sudah terlihat kembali' : m.label,
+        label: m.case.type === 'under' ? RESOLVED_UNDER : m.label,
         case: { ...m.case, closed: true, outcome: 'improved', closedAt: new Date().toISOString() },
       }));
       go('done');
@@ -200,8 +241,8 @@ export default function App() {
     },
     talkRateFor, clearTalkRate: () => setTalkRateFor(null),
     finishTalk: () => {
-      if (member && !member.example) setTalkRateFor(memberId); setCue(0); updateMember(memberId, (m) => ({ case: { ...m.case, ticks: [true, ...m.case.ticks.slice(1)] } })); setSaved(true); setScreen('team'); },
-    saveCase: () => { setSaved(true); setMode(member?.example ? 'example' : 'mine'); setScreen('team'); },
+      if (member && !member.example) setTalkRateFor(memberId); setCue(0); updateMember(memberId, (m) => ({ case: { ...m.case, ticks: [true, ...m.case.ticks.slice(1)] } })); setSaved(true); navigate('team'); },
+    saveCase: () => { setSaved(true); setMode(member?.example ? 'example' : 'mine'); navigate('team'); },
     saved,
   };
 
