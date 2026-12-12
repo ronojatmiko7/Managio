@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { registerTester } from '../beta.js';
 import { CHALLENGE_QUIZ, CHALLENGES, scoreChallenge } from '../landingQuiz.js';
-import { Logo, Lock, CheckCircle } from '../components/Icons.jsx';
+import { Logo, CheckCircle } from '../components/Icons.jsx';
 
 const HEADLINE = 'Tingkatkan kinerja tim Anda dengan metode yang tepat';
 const stepNum = { width: 36, height: 36, borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary-pressed)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
@@ -146,10 +146,6 @@ export default function Landing() {
             <span className="small muted">Panduan di aplikasi merujuk pada Skill/Will Matrix (Max Landsberg), model DISC (William Moulton Marston), dan Behavior Engineering Model (Thomas Gilbert). Hasilnya merupakan panduan awal untuk memahami situasi, sehingga tetap perlu Anda pastikan melalui percakapan langsung.</span>
           </section>
 
-          <section className="tint" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: 16 }}>
-            <Lock />
-            <span className="small" style={{ color: 'var(--text-2)' }}>Data tim Anda tidak pernah dibagikan ke perusahaan, dan Anda bisa menghapus seluruh riwayat kapan saja.</span>
-          </section>
         </div>
 
         <a href="#kuis" className="btn fab lp-cta" style={{ textDecoration: 'none', fontSize: '1.0625rem' }} onClick={toQuiz}>Cek tantangan Anda</a>
@@ -164,12 +160,14 @@ function BetaSignup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const valid = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const [jobTitle, setJobTitle] = useState('');
+  const [company, setCompany] = useState('');
+  const valid = name.trim() && jobTitle.trim() && company.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const submit = async (e) => {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
-    await registerTester({ name, email });
+    await registerTester({ name, email, jobTitle, company });
     window.location.hash = '#/';
     window.location.reload();
   };
@@ -178,6 +176,8 @@ function BetaSignup() {
       <span className="strong">Gabung sebagai beta tester, gratis selamanya</span>
       <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Anda" required /></label>
       <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" required /></label>
+      <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Contoh: Area Manager" autoComplete="organization-title" required /></label>
+      <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Nama perusahaan Anda" autoComplete="organization" required /></label>
       <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan buka aplikasi'}</button>
     </form>
   );

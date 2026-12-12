@@ -331,6 +331,7 @@ export function Account({ app }) {
       <div className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
         <span className="strong">{t?.name ?? 'Beta tester'}</span>
+        {(t?.jobTitle || t?.company) && <span className="small" style={{ color: 'var(--text-2)' }}>{[t.jobTitle, t.company].filter(Boolean).join(' · ')}</span>}
         <span className="small muted">{t?.email}</span>
         <span className="small" style={{ color: 'var(--text-2)' }}>Sebagai beta tester, Anda mendapat semua fitur Managio, termasuk fitur yang akan datang, gratis selamanya.</span>
       </div>
@@ -346,7 +347,7 @@ export function Account({ app }) {
         </button>
         <div className="list-row"><span style={{ fontWeight: 500 }}>Pengingat notifikasi dan email</span><span className="small muted">Segera hadir</span></div>
       </div>
-      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tidak dibagikan kepada perusahaan dan tetap tersimpan di browser ini. Kami hanya menerima nama, email, dan penilaian yang Anda kirimkan.</div>
+      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tersimpan di browser ini. Jika data browser dihapus atau Anda berganti perangkat, data tim tidak bisa dipulihkan.</div>
       {app.myMembers.length > 0 && (
         <button className="btn danger" onClick={() => { if (window.confirm('Hapus semua anggota tim dan sesinya dari browser ini?')) app.resetMyTeam(); }}>Hapus semua data tim saya</button>
       )}

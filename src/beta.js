@@ -24,13 +24,13 @@ async function insert(table, row) {
 // ── Tester ───────────────────────────────────────────────
 export const getTester = () => read(K.tester, null);
 
-export async function registerTester({ name, email }) {
-  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), joinedAt: new Date().toISOString() };
+export async function registerTester({ name, email, jobTitle = '', company = '' }) {
+  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), jobTitle: jobTitle.trim(), company: company.trim(), joinedAt: new Date().toISOString() };
   write(K.tester, tester);
   try {
-    await insert('managio_beta_testers', { tester_id: tester.id, name: tester.name, email: tester.email, user_agent: navigator.userAgent.slice(0, 400) });
+    await insert('managio_beta_testers', { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, company: tester.company || null, user_agent: navigator.userAgent.slice(0, 400) });
   } catch {
-    queue({ table: 'managio_beta_testers', row: { tester_id: tester.id, name: tester.name, email: tester.email } });
+    queue({ table: 'managio_beta_testers', row: { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, company: tester.company || null } });
   }
   return tester;
 }

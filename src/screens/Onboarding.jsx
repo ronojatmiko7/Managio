@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { registerTester } from '../beta.js';
-import { Logo, Lock, Building, Chat } from '../components/Icons.jsx';
+import { Logo, Building, Chat } from '../components/Icons.jsx';
 
 export function Login({ app }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
+  const [company, setCompany] = useState('');
   const [busy, setBusy] = useState(false);
-  const valid = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const valid = name.trim() && jobTitle.trim() && company.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const submit = async (e) => {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
-    await registerTester({ name, email });
+    await registerTester({ name, email, jobTitle, company });
     app.go('culture');
   };
   return (
@@ -28,11 +30,13 @@ export function Login({ app }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Anda" autoComplete="name" required /></label>
         <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required /></label>
+        <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Contoh: Area Manager" autoComplete="organization-title" required /></label>
+        <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Nama perusahaan Anda" autoComplete="organization" required /></label>
       </div>
       <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan mulai'}</button>
       <div className="tint auth-hide" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '14px 16px', borderRadius: 16 }}>
-        <Lock />
-        <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat. Data tim Anda tetap di perangkat ini. Yang kami terima hanya nama, email, dan penilaian Anda.</span>
+        <Chat />
+        <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi.</span>
       </div>
     </form>
   );
@@ -84,8 +88,8 @@ export function AuthLayout({ children }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', maxWidth: 380 }}>
-            <Lock />
-            <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat. Data tim Anda tetap di perangkat ini. Yang kami terima hanya nama, email, dan penilaian Anda.</span>
+            <Chat />
+            <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi.</span>
           </div>
         </div>
       </aside>
