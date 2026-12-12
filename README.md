@@ -95,3 +95,7 @@ Founding Members see a one-time card right after their first outcome rating (tes
 ```sql
 select payer, price_option, count(*) from managio_pricing_survey group by 1, 2 order by 1, 3 desc;
 ```
+
+## Install on Android
+
+Managio is an installable web app on Android (Chrome): `public/manifest.webmanifest`, icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) and a small service worker (`public/sw.js`, network first with an offline fallback, registered in production builds only). When Chrome offers installation, the dashboard shows a dismissible "Pasang Managio di ponsel" card and Akun shows "Pasang di ponsel". Other platforms never see the button.
