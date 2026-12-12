@@ -15,6 +15,7 @@ const STRENGTH = ['selalu mencapai bahkan melewati target', 'bisa diandalkan unt
 const DESIRE = ['tantangan baru', 'pengakuan', 'keleluasaan mengatur cara kerjanya', 'kepastian karier dan penghasilan'];
 
 import { QUIZ_UNDER, QUIZ_PERFORM } from './data.js';
+import { situationOf, rescueEvidence, isUnnamed } from './rescue.js';
 
 const EVIDENCE_UNDER = ['Masalah utama', 'Pernah berhasil', 'Kejelasan standar', 'Alat dan dukungan', 'Energi saat diberi tugas', 'Reaksi saat dikoreksi', 'Gaya kerja'];
 const EVIDENCE_PERFORM = ['Kekuatan utama', 'Lama di peran', 'Apresiasi terakhir', 'Tanda gelisah', 'Yang paling ia inginkan', 'Beban kerja', 'Gaya kerja'];
@@ -55,8 +56,9 @@ export function diagnose(type, a) {
   const will = willScore >= 3;
   const clarity = a[2] >= 2;
   const environment = a[3] >= 2;
-  const key = skill && will ? 'blocked' : skill ? 'unwilling' : will ? 'untrained' : 'both';
-  const label = { blocked: 'Kemampuan dan kemauan ada, tetapi mungkin ada hambatan', unwilling: 'Kemampuan terlihat, kemauan perlu digali', untrained: 'Ada kemauan, tetapi masih perlu menguasai caranya', both: 'Kemampuan dan motivasi perlu dipahami lebih lanjut' }[key];
+  const unclear = a[2] === 3; // the standard was never discussed: explain it before judging willingness or skill
+  const key = unclear ? 'unclear' : skill && will ? 'blocked' : skill ? 'unwilling' : will ? 'untrained' : 'both';
+  const label = { unclear: 'Standar kerja belum pernah dijelaskan dengan jelas', blocked: 'Kemampuan dan kemauan ada, tetapi mungkin ada hambatan', unwilling: 'Kemampuan terlihat, kemauan perlu digali', untrained: 'Ada kemauan, tetapi masih perlu menguasai caranya', both: 'Kemampuan dan motivasi perlu dipahami lebih lanjut' }[key];
   const flags = [];
   if (clarity) flags.push('Standar belum jelas');
   if (environment) flags.push('Dukungan kurang');
@@ -112,6 +114,22 @@ const UNDER = {
     facts: 'Untuk {problem}, yang terjadi sekarang adalah [sebut kejadiannya]. Standar yang saya harapkan adalah [sebut standarnya].',
     plan: ['Samakan harapan dan sepakati satu target kecil.', 'Cek target kecil pertama.', 'Tambah satu target berikutnya bila berhasil.', 'Putuskan: sudah membaik, atau masuk langkah berikutnya.'],
     cues: [['Buka', 'Jelaskan bahwa tujuan percakapan ini adalah menyamakan harapan agar kedua pihak memahami hasil yang perlu dicapai.'], ['Standar', 'Ceritakan kejadian yang Anda amati, kemudian jelaskan standar kerja yang diharapkan.'], ['Tanya', 'Tanyakan, “Dari hal-hal yang kita bahas, bagian mana yang paling berat?”'], ['Dengarkan', 'Beri waktu untuk berpikir. Jika jawabannya belum jelas, ajukan pertanyaan yang lebih spesifik.'], ['Sepakati', 'Pilih satu target realistis untuk minggu ini, lalu tentukan kapan Anda akan membahas hasilnya bersama.']],
+  },
+  unclear: {
+    avoid: ["Menilai ia malas atau tidak peduli sebelum memastikan ia tahu standarnya.", "Menyebut standar yang hanya ada di kepala Anda.", "Menegur keras untuk hal yang belum pernah Anda bahas dengannya."],
+    title: '{name} perlu tahu persis standar yang Anda harapkan. Mulai dari sana.',
+    diagnosis: '{name} mungkin belum memahami standar yang Anda harapkan untuk {problem}. Standar yang belum pernah dibahas secara langsung tidak bisa dituntut, sehingga bagian pertama dari perbaikan ada di tangan Anda. Jelaskan standarnya dengan contoh yang konkret, minta ia mengulanginya dengan kalimatnya sendiri, lalu sepakati satu langkah dan tanggal untuk meninjau hasilnya.',
+    script: [
+      ['Pembuka', '“{name}, saya ingin menyamakan standar {problem} supaya {you} tahu persis apa yang saya harapkan.”'],
+      ['Bagian Anda', '“Sebelum kita lanjut, saya perlu mengakui satu hal: saya belum menjelaskan standar ini sejelas yang seharusnya. Itu bagian saya, dan hari ini saya perbaiki.”'],
+      ['Fakta', '“{facts}”'],
+      ['Pertanyaan', '“Supaya kita sepemahaman, coba {you} jelaskan kembali dengan kata-kata {you} sendiri, apa yang saya harapkan?” Beri ia waktu menjawab. Setelah itu, tanyakan, “Bagian mana dari standar ini yang paling sulit dipenuhi?”'],
+      ['Kesepakatan', '“Mulai [hari], standarnya satu: [ulangi standarnya]. Saya akan mengeceknya pada [tanggal], dan kita lihat hasilnya bersama.”'],
+      ['Penutup', '“Terima kasih sudah mau mendengarkan. Saya percaya {you} bisa memenuhinya.”'],
+    ],
+    facts: 'Untuk {problem}, standar yang saya harapkan adalah [sebut standarnya, lengkap dengan angka atau batas waktunya]. Yang saya lihat belakangan ini adalah [sebut kejadiannya].',
+    plan: ['Jelaskan standar memakai naskah ini dan minta ia mengulanginya.', 'Tuliskan standarnya dan kirimkan kepadanya pada hari yang sama.', 'Amati apakah standar itu mulai terpenuhi.', 'Putuskan: sudah membaik, atau ada hal lain yang perlu digali.'],
+    cues: [['Buka', 'Minta waktu 15 menit dan sampaikan bahwa Anda ingin menyamakan standar.'], ['Standar', 'Akui dulu bahwa Anda belum menjelaskan standarnya dengan jelas, lalu sebutkan standar beserta angka atau contohnya. {factsCue}'], ['Minta ulang', 'Minta ia mengulang standar itu dengan kata-katanya sendiri, lalu tanyakan bagian mana yang paling sulit dipenuhi.'], ['Dengarkan', 'Beri waktu untuk berpikir. Bila ia diam, tunggu beberapa detik sebelum menanyakan apa yang masih membuatnya ragu.'], ['Sepakati', 'Tentukan standar tertulis yang berlaku mulai hari ini dan tanggal untuk meninjau hasilnya.']],
   },
   blocked: {
     avoid: ["Menuntut hasil sebelum hambatannya beres.", "Langsung menyimpulkan ini masalah sikap.", "Menjanjikan bantuan yang tidak bisa Anda penuhi."],
@@ -204,18 +222,24 @@ export function buildCase(member, formal) {
   const d = diagnose(kase.type, kase.answers);
   const you = formal ? 'Anda' : 'kamu';
   const You = formal ? 'Anda' : 'Kamu';
-  const name = member.name.split(' ')[0];
+  const unnamed = isUnnamed(member);
+  const rescue = member.rescue ?? null;
+  const sit = rescue ? situationOf(rescue.situation) : null;
+  const name = unnamed ? '[nama]' : member.name.split(' ')[0]; // inside scripts, a bracket the manager fills in
+  const who = unnamed ? 'anggota tim Anda' : name; // inside explanations
+  const Who = unnamed ? 'Anggota tim Anda' : name;
   const isUnder = kase.type === 'under';
   const t = isUnder ? UNDER[d.key] : PERFORM[d.key];
 
   const obstacle = isUnder
     ? [d.clarity && 'Standar yang diharapkan mungkin belum dipahami dengan jelas.', d.environment && 'Alat, waktu, atau dukungan yang tersedia mungkin belum memadai.'].filter(Boolean).join(' ') || 'Tanyakan langsung apa yang menghambat pekerjaannya. Penyebabnya belum bisa dipastikan dari jawaban yang tersedia.'
     : '';
-  const fill = (s) => s
+  const problemPhrase = sit?.phrase ?? PROBLEM[d.problem];
+  const fill = (s, prose = false) => s
     .replaceAll('{facts}', member.facts ? member.facts : t.facts ?? '')
     .replaceAll('{factsCue}', member.facts ? `Contohnya: “${member.facts}”` : 'Sebutkan dua atau tiga kejadian beserta tanggalnya.')
-    .replaceAll('{name}', name)
-    .replaceAll('{problem}', isUnder ? PROBLEM[d.problem] : '')
+    .replaceAll('{name}', prose ? Who : name)
+    .replaceAll('{problem}', isUnder ? problemPhrase : '')
     .replaceAll('{strength}', !isUnder ? STRENGTH[kase.answers[0]] : '')
     .replaceAll('{desire}', !isUnder ? DESIRE[kase.answers[4]] : '')
     .replaceAll('{obstacle}', obstacle)
@@ -250,13 +274,15 @@ export function buildCase(member, formal) {
     return { date: d ? fmtDate(d) : null, iso: kase.dates?.[i] ?? '', due: d, text: fill(text) };
   });
 
-  const why = isUnder
+  const why = rescue
+    ? `Gambaran ini berasal dari jawaban Anda tentang pemahaman standar, keahlian, dan sikap kerjanya. ${d.key === 'unclear' ? 'Karena standarnya belum pernah dijelaskan dengan jelas, bagian itu diselesaikan lebih dulu sebelum Anda menilai kemauan atau keahliannya.' : ''} Karena karakternya ${d.style.name}, ${d.style.tip}.`.replace('  ', ' ')
+    : isUnder
     ? `Jawaban pertanyaan 2 menunjukkan ${d.skill ? 'ia pernah berhasil melakukannya' : 'ia jarang atau belum pernah berhasil melakukannya'}. Jawaban pertanyaan 5 dan 6 menunjukkan ${d.will ? 'energi dan sikap yang baik' : 'energi atau sikap yang sedang turun'}.${d.clarity || d.environment ? ' Pertanyaan 3 dan 4 menunjukkan ada hambatan yang perlu Anda bereskan.' : ''} Karena gaya kerjanya ${d.style.name}, ${d.style.tip}.`
     : `Jawaban Anda soal kegelisahan, apresiasi, dan beban kerja menentukan fokus sesi ini. Yang paling ia inginkan menurut Anda adalah ${DESIRE[kase.answers[4]]}. Karena gaya kerjanya ${d.style.name}, ${d.style.tip}.`;
 
   const quiz = isUnder ? QUIZ_UNDER : QUIZ_PERFORM;
   const labels = isUnder ? EVIDENCE_UNDER : EVIDENCE_PERFORM;
-  const evidence = kase.answers.map((ai, qi) => ({ label: labels[qi], value: quiz[qi].o[ai] }));
+  const evidence = rescue ? rescueEvidence(rescue) : kase.answers.map((ai, qi) => ({ label: labels[qi], value: quiz[qi].o[ai] }));
   const nextIndex = kase.ticks.slice(0, ACTION_STEPS).findIndex((t) => !t);
 
   return {
@@ -265,27 +291,27 @@ export function buildCase(member, formal) {
     avoid: t.avoid,
     evidence,
     meaning: isUnder
-      ? { blocked: 'Kemampuan dan kemauannya terlihat, tetapi mungkin ada hambatan yang perlu diatasi.', unwilling: 'Kemampuannya terlihat, tetapi alasan di balik perubahan hasil kerjanya perlu digali.', untrained: 'Ia tampak mau berusaha, tetapi mungkin masih membutuhkan arahan atau latihan.', both: 'Ia mungkin membutuhkan arahan yang lebih jelas dan dukungan bertahap.' }[d.key]
+      ? { unclear: 'Ia mungkin belum tahu persis standar yang Anda harapkan. Jelaskan standarnya lebih dulu sebelum menilai kemauan atau keahliannya.', blocked: 'Kemampuan dan kemauannya terlihat, tetapi mungkin ada hambatan yang perlu diatasi.', unwilling: 'Kemampuannya terlihat, tetapi alasan di balik perubahan hasil kerjanya perlu digali.', untrained: 'Ia tampak mau berusaha, tetapi mungkin masih membutuhkan arahan atau latihan.', both: 'Ia mungkin membutuhkan arahan yang lebih jelas dan dukungan bertahap.' }[d.key]
       : { retain: 'Ada tanda bahwa ia mungkin sedang mempertimbangkan peluang lain. Tanyakan langsung apa yang ia pikirkan.', burnout: 'Beban kerjanya mungkin terlalu berat dan perlu ditinjau bersama.', recognize: 'Kontribusinya perlu diapresiasi secara lebih spesifik.', grow: 'Ia mungkin siap membahas peluang pengembangan berikutnya.' }[d.key],
     next: nextIndex === -1 ? null : { index: nextIndex, date: plan[nextIndex].date, due: plan[nextIndex].due, text: plan[nextIndex].text },
     label: d.label,
     status: d.status,
-    title: fill(t.title),
-    diagnosis: fill(t.diagnosis),
+    title: fill(t.title, true),
+    diagnosis: fill(t.diagnosis, true),
     why,
-    chips: [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
+    chips: [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
     script: styledScript.map(([title, text]) => ({ title, text: fill(text) })),
-    styleNote: `Naskah ini sudah disesuaikan dengan gaya kerja ${name} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
+    styleNote: `Naskah ini sudah disesuaikan dengan gaya kerja ${who} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
     plan,
     cues: styledCues.map(([label, text]) => ({ label, text: fill(text) })),
     followQ: isUnder ? 'Sudah membaik?' : 'Masih bersemangat dan terlibat?',
     followHint: isUnder
-      ? `Bandingkan hasil kerja ${name} dengan hal-hal yang telah disepakati dalam percakapan.`
-      : `Perhatikan energi ${name} dan perubahannya sejak percakapan terakhir.`,
-    doneTitle: isUnder ? `${name} kembali ke jalur.` : `${name} tetap terlibat.`,
+      ? `Bandingkan hasil kerja ${who} dengan hal-hal yang telah disepakati dalam percakapan.`
+      : `Perhatikan energi ${who} dan perubahannya sejak percakapan terakhir.`,
+    doneTitle: isUnder ? `${Who} kembali ke jalur.` : `${Who} tetap terlibat.`,
     doneBody: isUnder
       ? 'Statusnya berubah menjadi sesuai jalur. Cek lagi dalam dua minggu agar perbaikannya bertahan.'
       : 'Jadwalkan sesi berikutnya dalam sebulan agar ia tidak terlupakan.',
-    sessionLabel: isUnder ? `Sesi perbaikan: ${PROBLEM_SHORT[d.problem]}` : 'Sesi pengembangan: kinerja bagus',
+    sessionLabel: isUnder ? `Sesi perbaikan: ${sit?.short ?? PROBLEM_SHORT[d.problem]}` : 'Sesi pengembangan: kinerja bagus',
   };
 }

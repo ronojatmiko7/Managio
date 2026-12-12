@@ -9,6 +9,8 @@ import Stepper from '../components/Stepper.jsx';
 import StepDate, { AddToCalendar } from '../components/StepDate.jsx';
 import RatingCard from '../components/Rating.jsx';
 import { wasAsked } from '../beta.js';
+import { firstName, rescueNotes } from '../rescue.js';
+import { FitCheck, RescueNotes } from './Rescue.jsx';
 
 export function Paywall({ app }) {
   const Plan = ({ id, title, sub, price, per, badge }) => (
@@ -54,7 +56,7 @@ export function Situation({ app }) {
     <div className="screen">
       <BackButton onClick={() => app.go(m ? 'profile' : 'team')} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <h1 className="h1">{m ? `Bagaimana kinerja ${m.name.split(' ')[0]} saat ini?` : 'Situasinya seperti apa?'}</h1>
+        <h1 className="h1">{m ? `Bagaimana kinerja ${firstName(m)} saat ini?` : 'Situasinya seperti apa?'}</h1>
         <p className="body muted" style={{ fontSize: '.9375rem' }}>Pilih situasi yang paling sesuai. Pertanyaan berikutnya akan menyesuaikan pilihan Anda.</p>
       </div>
       <ActionCards app={{ ...app, startSession: app.pickSituation }} />
@@ -96,7 +98,7 @@ export function Picker({ app }) {
 export function Quiz({ app }) {
   const quiz = quizFor(app.caseType);
   const cur = quiz[app.q];
-  const first = app.member.name.split(' ')[0];
+  const first = firstName(app.member);
   return (
     <div className="screen" style={{ gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -135,7 +137,7 @@ export function Result({ app }) {
   const toggle = (k) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const m = app.member;
   const c = buildCase(m, app.formal);
-  const first = m.name.split(' ')[0];
+  const first = firstName(m);
   const isUnder = c.type === 'under';
 
   return (
@@ -158,7 +160,7 @@ export function Result({ app }) {
           </div>
         </div>
 
-        {!m.example && !wasAsked(`diag-${m.id}-${m.case.createdAt}`) && (
+        {!m.example && !m.rescue && !wasAsked(`diag-${m.id}-${m.case.createdAt}`) && (
           <RatingCard className="span-all" askKey={`diag-${m.id}-${m.case.createdAt}`} kind="diagnosis"
             question={`Seberapa sesuai gambaran situasi ini dengan kondisi ${first}?`}
             lowLabel="Tidak tepat" highLabel="Sangat tepat" meta={{ caseType: c.type, caseKey: c.key }} />
@@ -207,6 +209,9 @@ export function Result({ app }) {
           <button className="btn" style={{ marginTop: 4 }} onClick={app.startLive}><Play />Buka Poin Kunci</button>
         </Section>
 
+        {m.rescue && <RescueNotes className="r-add" notes={rescueNotes(m.rescue)} />}
+        {m.rescue && <FitCheck app={app} className="r-fit span-all" />}
+
         <Section className="r-plan" title="Rencana aksi" open={open.plan} onToggle={() => toggle('plan')}>
           {c.plan.map((p, i) => (
             <div key={p.text} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
@@ -230,7 +235,7 @@ const SIZES = [{ cue: '1.5rem', line: '2.1rem', label: 'Kecil' }, { cue: '1.75re
 
 export function Live({ app }) {
   const c = buildCase(app.member, app.formal);
-  const first = app.member.name.split(' ')[0];
+  const first = firstName(app.member);
   const cues = c.cues;
   const cue = cues[app.cue];
   const last = app.cue >= cues.length - 1;

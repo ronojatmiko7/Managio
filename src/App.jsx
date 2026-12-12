@@ -9,7 +9,9 @@ import { Paywall, Situation, Picker, Quiz, Result, Live } from './screens/Case.j
 import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
-import { getTester, saveTester, clearTester, flushQueue } from './beta.js';
+import { Rescue, RescueQuiz } from './screens/Rescue.jsx';
+import { RESCUE_QUESTIONS, newRescueMember, updateRescue as applyRescue } from './rescue.js';
+import { getTester, saveTester, clearTester, flushQueue, track, firstTime } from './beta.js';
 import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
 const NAV_SCREENS = ['team', 'learn', 'progress'];
@@ -17,7 +19,7 @@ const NO_SIDEBAR = ['login', 'culture', 'live'];
 const CONTENT_W = {
   team: '1080px', result: '1080px', profile: '1000px',
   learn: '600px', progress: '600px', paywall: '560px', situation: '640px', picker: '600px', quiz: '600px',
-  addMember: '560px', feedback: '600px', followup: '680px', done: '520px', escalate: '680px', spGuide: '720px', account: '640px',
+  rescue: '640px', rescueQuiz: '600px', addMember: '560px', feedback: '600px', followup: '680px', done: '520px', escalate: '680px', spGuide: '720px', account: '640px',
 };
 const STORAGE_KEY = 'managio.myTeam.v1';
 const REGISTER_KEY = 'managio.register.v1';
@@ -52,6 +54,7 @@ export default function App() {
   const [saved, setSaved] = useState(false);
   const [addStart, setAddStart] = useState(false);
   const [talkRateFor, setTalkRateFor] = useState(null);
+  const [rescue, setRescue] = useState({ situation: null, answers: [], extras: {} });
   const [session, setSession] = useState(null);
   const [syncState, setSyncState] = useState('off'); // off | syncing | on | error
   const [profileRev, setProfileRev] = useState(0);
@@ -173,7 +176,7 @@ export default function App() {
     if (next !== 'team') setSaved(false);
     const cur = nav.current[nav.current.length - 1];
     // Signup and a finished quiz are not places to go back to
-    navigate(next, cur === 'login' || cur === 'culture' || (cur === 'quiz' && next === 'result'));
+    navigate(next, cur === 'login' || cur === 'culture' || ((cur === 'quiz' || cur === 'rescueQuiz') && next === 'result'));
   };
   const beginQuiz = (id, type) => { setMemberId(id); setCaseType(type); setQ(0); setAnswers([]); go('quiz'); };
 
@@ -205,6 +208,34 @@ export default function App() {
     openSituation: (id = null) => { setPresetMember(id); go('situation'); },
     pickSituation: (type) => (presetMember ? beginQuiz(presetMember, type) : app.startSession(type)),
     pickMember: (id) => beginQuiz(id, caseType),
+
+    // Painkiller flow: one situation question, four taps, then the script
+    rescue,
+    startRescue: () => { setRescue({ situation: null, answers: [], extras: {} }); track('rescue_started'); go('rescue'); },
+    pickRescue: (id) => { setRescue({ situation: id, answers: [], extras: {} }); track('situation_selected', { situation: id }); go('rescueQuiz'); },
+    sendOther: (text) => track('situation_other', { text: text.trim().slice(0, 500) }),
+    rescueBack: () => setRescue((r) => ({ ...r, answers: r.answers.slice(0, -1) })),
+    rescueAnswer: (i) => {
+      const answers = [...rescue.answers, i];
+      if (answers.length < RESCUE_QUESTIONS.length) { setRescue({ ...rescue, answers }); return; }
+      const id = `m${Date.now()}`;
+      const full = { ...rescue, answers };
+      setMyMembers((ms) => [...ms, newRescueMember(id, full, diagnose)]);
+      setMode('mine'); setMemberId(id); setCaseType('under'); setQ(0);
+      const props = { situation: full.situation, answers };
+      track('script_generated', props);
+      if (firstTime('first-script')) track('first_script_generated', props);
+      go('result');
+    },
+    updateRescue: (patch) => updateMember(memberId, (m) => applyRescue(m, patch, diagnose)),
+    renameRescue: (name) => {
+      if (!name.trim()) return;
+      updateMember(memberId, (m) => ({ name: name.trim(), initials: initials(name), rescue: { ...m.rescue, unnamed: false } }));
+    },
+    trackFit: (result) => {
+      const r = member?.rescue;
+      if (r) track('fit_check', { result, situation: r.situation, answers: r.answers, extras: r.extras ?? {} });
+    },
 
     // Quiz
     q, answers,
@@ -278,6 +309,8 @@ export default function App() {
     progress: <Soon kind="progress" />,
     paywall: <Paywall app={app} />,
     situation: <Situation app={app} />,
+    rescue: <Rescue app={app} />,
+    rescueQuiz: <RescueQuiz app={app} />,
     picker: <Picker app={app} />,
     addMember: <AddMember app={app} />,
     quiz: <Quiz app={app} />,
@@ -293,7 +326,7 @@ export default function App() {
   };
   // Guard: screens that need a member fall back to the team list
   const needsMember = ['quiz', 'result', 'live', 'profile', 'followup', 'done', 'escalate', 'spGuide'];
-  const current = needsMember.includes(screen) && !member ? 'team' : screen;
+  const current = needsMember.includes(screen) && !member ? 'team' : screen === 'rescueQuiz' && !rescue.situation ? 'rescue' : screen;
   const isAuth = current === 'login' || current === 'culture';
 
   return (

@@ -29,6 +29,16 @@ To test on your phone over the same Wi-Fi: `npm run dev -- --host`, then open th
 | `src/components/Icons.jsx` | Duotone icon set |
 | `src/components/FocusRail.jsx` | Indigo Focus Rail, the signature element for one meaningful message per screen |
 
+## Painkiller flow (Dec 2026)
+
+New managers land on one question, "Apa masalah terbesar anggota tim Anda saat ini?", then four taps (standar, keahlian, sikap, karakter) and go straight to the script. No team member has to be created first, and the communication-style screen no longer sits between signup and the first script (it stays in Akun).
+
+- `src/rescue.js` holds the six situations, the four questions, the extra questions and the translation of the answers into the 7-answer shape that `engine.js` already understands. Scripts, plan and Poin Kunci are unchanged.
+- When the standard was never discussed (answer "Belum paham"), `engine.js` uses the `unclear` template: explain the standard first, then judge willingness or skill.
+- `src/screens/Rescue.jsx` has the screens and the fit check ("Apakah Anda merasa ini solusi yang tepat?"). "Hampir" or "Belum" lets the manager correct an answer, then up to two extra questions (one at a time), then a WhatsApp summary to Rono. The summary never contains a team member's name.
+- Situation tips and extra-answer notes in `rescue.js` are drafts for Rono to review.
+- Events go to `managio_events` (`docs/sql/managio_events.sql`, run once). `first_script_generated` is the activation metric. Every fit check answer is logged, so the share of "belum" shows whether the script library is failing.
+
 ## Product principles
 
 **The one rule:** a feature earns its place only if it makes the manager's next action easier. Never add a step to the manager's problem. Replace a step that already exists, or better, remove one.

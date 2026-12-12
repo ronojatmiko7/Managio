@@ -65,6 +65,26 @@ export const STYLE_SCRIPTS = {
       'Tunjukkan standar yang sudah Anda tuliskan, lalu bahas satu per satu.',
     ],
   },
+  unclear: {
+    open: [
+      '“{name}, saya minta 15 menit untuk menyamakan standar {problem}. Saya akan langsung ke intinya, karena saya ingin memastikan {you} tahu persis apa yang saya harapkan.”',
+      '“{name}, boleh kita berbincang sekitar 15 menit? Saya ingin mendengar kabar {you} dulu, lalu kita samakan harapan soal {problem}, supaya ke depannya kita sama-sama jelas.”',
+      '“{name}, apakah ada waktu sekitar 15 menit? Saya ingin berbincang pelan-pelan soal {problem}. Tidak ada yang perlu dikhawatirkan, saya hanya ingin memastikan harapan saya sudah tersampaikan dengan jelas.”',
+      '“{name}, saya ingin meluangkan 15 menit untuk membahas standar {problem}. Saya sudah menuliskan standarnya, sehingga kita bisa memeriksanya poin demi poin.”',
+    ],
+    close: [
+      '“Jadi standarnya sudah jelas. Kita cek bersama pada [tanggal].”',
+      '“Terima kasih sudah mau mendengarkan dan bertanya. Saya yakin {you} bisa memenuhinya, dan kita bertemu lagi pada [tanggal] untuk melihat hasilnya.”',
+      '“Terima kasih sudah mau berbincang. Kalau ada bagian yang masih membingungkan, silakan bertanya kapan saja tanpa menunggu kita bertemu pada [tanggal].”',
+      '“Standar tertulisnya akan saya kirim hari ini, sehingga {you} bisa memeriksanya kapan saja. Kita tinjau hasilnya pada [tanggal] dengan ukuran yang sama.”',
+    ],
+    cueOpen: [
+      'Minta waktu 15 menit dan langsung sampaikan bahwa Anda ingin menyamakan standar.',
+      'Tanyakan kabarnya dengan hangat, lalu ajak menyamakan harapan sebagai pembicaraan bersama.',
+      'Ajak berbincang dengan tenang, dan sampaikan sejak awal bahwa tujuan Anda memperjelas harapan.',
+      'Siapkan standar tertulis, lalu tunjukkan dan bahas satu per satu.',
+    ],
+  },
   blocked: {
     open: [
       '“{name}, saya tahu {you} mampu dan mau, tetapi hasilnya belum sesuai harapan. Mari kita cari hambatannya sekarang, supaya bisa segera kita singkirkan.”',
