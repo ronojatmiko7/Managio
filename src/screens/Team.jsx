@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { STATUS } from '../data.js';
 import { buildCase, fmtShort, todayLong, doneCount, ACTION_STEPS } from '../engine.js';
 import { TESTING_MODE } from '../config.js';
-import { getTester, saveTester, wasAsked, npsDue } from '../beta.js';
+import { getTester, saveTester, wasAsked, npsDue, outcomeRated, PRICING_KEY } from '../beta.js';
+import PricingCard from '../components/PricingCard.jsx';
 import RatingCard from '../components/Rating.jsx';
 import FocusRail from '../components/FocusRail.jsx';
 import { linkWasSent } from '../sync.js';
@@ -94,6 +95,7 @@ export function Team({ app }) {
       </FocusRail>
 
       {mine && !app.session && getTester()?.email && <SyncBanner app={app} />}
+      {mine && outcomeRated() && !wasAsked(PRICING_KEY) && <PricingCard />}
 
       {app.saved && !talkMember && (
         <div className="toast" role="status">

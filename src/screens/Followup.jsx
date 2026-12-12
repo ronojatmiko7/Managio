@@ -3,17 +3,23 @@ import StepDate, { AddToCalendar } from '../components/StepDate.jsx';
 import { Check, Doc, Warning, Chat } from '../components/Icons.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { BackButton } from './Team.jsx';
+import { useState } from 'react';
 import RatingCard from '../components/Rating.jsx';
+import PricingCard from '../components/PricingCard.jsx';
 import { wasAsked } from '../beta.js';
 
 function OutcomeRating({ m, c, outcome }) {
   const key = `outcome-${m.id}-${m.case.createdAt}`;
-  if (m.example || wasAsked(key)) return null;
+  const [answered, setAnswered] = useState(false);
+  if (m.example || (wasAsked(key) && !answered)) return null;
   const first = m.name.split(' ')[0];
   return (
-    <RatingCard askKey={key} kind="outcome" meta={{ caseType: c.type, caseKey: c.key, outcome }}
+    <>
+    <RatingCard askKey={key} kind="outcome" meta={{ caseType: c.type, caseKey: c.key, outcome }} onDone={() => setAnswered(true)}
       question={outcome === 'improved' ? `Seberapa besar peran Managio dalam perubahan ${first}?` : `Seberapa membantu Managio dalam menangani ${first} sejauh ini?`}
       lowLabel="Tidak berperan" highLabel="Sangat berperan" />
+    {answered && <div style={{ marginTop: 12 }}><PricingCard /></div>}
+    </>
   );
 }
 

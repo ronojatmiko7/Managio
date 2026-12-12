@@ -82,3 +82,19 @@ export function npsDue(hasCase) {
   const last = read(K.asked, {})['nps-last'];
   return !last || Date.now() - new Date(last).getTime() > 7 * 864e5;
 }
+
+// ── Pricing survey (once per tester, after the first outcome rating) ──
+export const PRICING_KEY = 'pricing-survey';
+export const outcomeRated = () => Object.keys(read(K.asked, {})).some((k) => k.startsWith('outcome-'));
+export async function sendPricing({ payer, priceOption }) {
+  const t = getTester();
+  const row = {
+    tester_id: t?.id ?? 'anonymous',
+    tester_email: t?.email ?? null,
+    payer,
+    price_option: priceOption ?? null,
+    app_version: APP_VERSION,
+  };
+  markAsked(PRICING_KEY);
+  try { await insert('managio_pricing_survey', row); } catch { queue({ table: 'managio_pricing_survey', row }); }
+}
