@@ -1,0 +1,87 @@
+{{ if or (eq .RedirectTo "https://managio-eight.vercel.app/") (eq .RedirectTo "https://managio.performa.co.id/") (eq .RedirectTo "http://localhost:5173/") }}<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Masuk ke Managio</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAF8F5;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Klik tombol di dalam email ini untuk masuk ke Managio. Tautan berlaku satu kali.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAF8F5;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+        <tr>
+          <td style="padding:0 4px 20px 4px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="vertical-align:middle;"><img src="https://managio-eight.vercel.app/logo.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:9px;"></td>
+                <td style="vertical-align:middle;padding-left:10px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#1F1E2E;">Managio</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:#FFFFFF;border:1px solid #ECE8E2;border-radius:16px;padding:32px 28px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#1F1E2E;">
+            <h1 style="margin:0 0 16px 0;font-size:24px;line-height:32px;font-weight:700;color:#1F1E2E;">Masuk ke Managio</h1>
+            <p style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#3A3850;">Halo,</p>
+            <p style="margin:0 0 24px 0;font-size:15px;line-height:24px;color:#3A3850;">Kami menerima permintaan untuk masuk ke akun Managio dengan alamat email <strong style="color:#1F1E2E;">{{ .Email }}</strong>. Klik tombol di bawah ini untuk masuk. Setelah itu, data tim Anda tersimpan di akun dan bisa dibuka dari perangkat mana pun.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+              <tr>
+                <td align="center" style="border-radius:12px;background-color:#5B5BD6;">
+                  <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email" target="_blank" style="display:inline-block;padding:14px 28px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;line-height:20px;color:#FFFFFF;text-decoration:none;border-radius:12px;">Masuk ke Managio</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0 0 16px 0;font-size:14px;line-height:22px;color:#6B6878;">Tautan ini hanya bisa dipakai satu kali dan akan kedaluwarsa dalam 1 jam. Jika Anda tidak merasa meminta tautan ini, abaikan saja email ini. Akun Anda tetap aman dan tidak ada yang berubah.</p>
+            <p style="margin:0;font-size:13px;line-height:20px;color:#6B6878;">Jika tombol di atas tidak berfungsi, salin dan buka alamat berikut di browser Anda:<br><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email" style="color:#4A48C2;word-break:break-all;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email</a></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 4px 0 4px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#8A8796;">
+            Managio dikembangkan oleh PT Performa International Indonesia<br>
+            Centennial Tower Lantai 29, Jl. Jend. Gatot Subroto Kav. 24–25, Jakarta Selatan 12930<br>
+            Ada pertanyaan? Hubungi kami di <a href="mailto:managio@performa.co.id" style="color:#4A48C2;">managio@performa.co.id</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>{{ else }}<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk ke akun Anda</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F5F5F7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F5F7;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+        <tr>
+          <td style="background-color:#FFFFFF;border:1px solid #E6E6EA;border-radius:16px;padding:32px 28px;font-family:Arial,Helvetica,sans-serif;color:#1F1E2E;">
+            <h1 style="margin:0 0 16px 0;font-size:22px;line-height:30px;font-weight:700;">Masuk ke LeaderLens</h1>
+            <p style="margin:0 0 24px 0;font-size:15px;line-height:24px;color:#3A3850;">Kami menerima permintaan untuk masuk dengan alamat email <strong>{{ .Email }}</strong>. Klik tombol di bawah ini untuk melanjutkan.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+              <tr>
+                <td align="center" style="border-radius:12px;background-color:#1F1E2E;">
+                  <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Masuk</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0;font-size:14px;line-height:22px;color:#6B6878;">Tautan ini hanya bisa dipakai satu kali. Jika Anda tidak merasa meminta tautan ini, abaikan saja email ini.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 4px 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#8A8796;">PT Performa International Indonesia · Jakarta Selatan</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>{{ end }}

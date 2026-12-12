@@ -25,6 +25,18 @@ export async function sendSignInLink(email) {
 
 export const linkWasSent = () => { try { return Boolean(localStorage.getItem('managio.linkSentAt.v1')); } catch { return false; } };
 
+// Sign-in links from our own email template point at the app itself (…/?token_hash=…&type=email),
+// so the address in the email is Managio's own domain. Verify the token here, then clean the URL.
+export async function completeEmailLinkFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const tokenHash = params.get('token_hash');
+  if (!tokenHash) return false;
+  const type = params.get('type') || 'email';
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.hash}`);
+  return !error;
+}
+
 export async function pullUserData() {
   const { data, error } = await supabase.from(TABLE).select('team, profile, settings, updated_at').maybeSingle();
   if (error) throw error;

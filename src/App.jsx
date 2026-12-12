@@ -10,7 +10,7 @@ import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
 import { getTester, saveTester, clearTester, flushQueue } from './beta.js';
-import { supabase, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
+import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
 const NAV_SCREENS = ['team', 'learn', 'progress'];
 const NO_SIDEBAR = ['login', 'culture', 'live'];
@@ -77,7 +77,7 @@ export default function App() {
 
   // Account session (email link sign-in)
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    completeEmailLinkFromUrl().finally(() => supabase.auth.getSession().then(({ data }) => setSession(data.session)));
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
