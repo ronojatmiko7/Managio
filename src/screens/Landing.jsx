@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { registerTester } from '../beta.js';
+import { sendSignInLink } from '../sync.js';
 import { CHALLENGE_QUIZ, CHALLENGES, scoreChallenge } from '../landingQuiz.js';
 import { Logo, CheckCircle } from '../components/Icons.jsx';
 
@@ -168,6 +169,7 @@ function BetaSignup() {
     if (!valid || busy) return;
     setBusy(true);
     await registerTester({ name, email, jobTitle, company });
+    await sendSignInLink(email).catch(() => {});
     window.location.hash = '#/';
     window.location.reload();
   };
@@ -179,6 +181,7 @@ function BetaSignup() {
       <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Contoh: Area Manager" autoComplete="organization-title" required /></label>
       <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Nama perusahaan Anda" autoComplete="organization" required /></label>
       <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan buka aplikasi'}</button>
+      <span className="caption muted">Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</span>
     </form>
   );
 }

@@ -28,7 +28,7 @@ export default function Sidebar({ app }) {
       <div className="side-foot">
         <div className="soft caption" style={{ color: 'var(--text-2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
-          <span>Semua fitur gratis selamanya. Tim Anda tersimpan di browser ini.</span>
+          <span>Semua fitur gratis selamanya.</span>
         </div>
         <button className={`side-item${app.screen === 'account' ? ' active' : ''}`} onClick={() => app.go('account')}>
           <span className="avatar" style={{ width: 32, height: 32, fontSize: '.8125rem' }}>{(getTester()?.name ?? 'A').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}</span>

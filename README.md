@@ -1,6 +1,6 @@
 # Managio — local prototype
 
-React + Vite version of the Managio prototype (formerly LeaderLens v2). All data is mock data; Supabase, Scalev and push notifications come in the real build.
+React + Vite version of Managio (formerly LeaderLens v2). Beta signups, ratings and each manager's synced team live in Supabase; Scalev and push notifications come later.
 
 ## Run it
 
@@ -58,3 +58,16 @@ Tokens live in `:root` in `src/styles.css`, with a matching dark-mode block that
 ## Beta offer (fixed decision)
 
 Beta testers are Founding Members: every Managio feature, including future ones, **gratis selamanya**. Keep this wording consistent on the landing page, onboarding, sidebar and account screen. Copy rewrites must not change it to "selama program beta".
+
+## Account sync (team data across devices)
+
+- Signup goes straight into the app. In the background Managio emails a sign-in link (Supabase Auth, implicit flow, so a link requested on a laptop also works on a phone).
+- Until the link is clicked, the team lives in this browser only and the dashboard shows a "Simpan tim Anda ke akun" banner.
+- After sign-in, `src/sync.js` keeps the team, profile and communication style in `managio_user_data` (one row per user). On sign-in the newer copy wins (account vs this browser); after that every change is saved about a second later.
+- Row level security: a signed-in user can only read and write their own row; anonymous visitors have no access. Verified with a rollback test on 12 Dec 2026.
+- Returning users on a new device use "Sudah pernah daftar? Masuk dengan email" on the sign-in screen.
+
+**Supabase settings needed before testers can sign in (dashboard, one-time):**
+1. Authentication → SMTP Settings: connect your own email sender (e.g. Resend, Brevo). The built-in sender only delivers to your own Supabase team and 2 emails per hour.
+2. Authentication → URL Configuration: set Site URL to the live app URL and add it (plus `http://localhost:5173`) to Redirect URLs.
+3. Authentication → Email Templates → Magic Link: optional Indonesian wording.

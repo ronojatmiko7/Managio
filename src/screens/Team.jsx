@@ -5,6 +5,7 @@ import { TESTING_MODE } from '../config.js';
 import { getTester, wasAsked, npsDue } from '../beta.js';
 import RatingCard from '../components/Rating.jsx';
 import FocusRail from '../components/FocusRail.jsx';
+import { linkWasSent } from '../sync.js';
 import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
@@ -90,6 +91,8 @@ export function Team({ app }) {
       <FocusRail eyebrow="Fokus manajemen" title="Tim yang baik dimulai dari perhatian yang tepat.">
         Satu langkah kecil yang dilakukan dengan konsisten.
       </FocusRail>
+
+      {mine && !app.session && getTester()?.email && <SyncBanner app={app} />}
 
       {app.saved && !talkMember && (
         <div className="toast" role="status">
@@ -186,6 +189,31 @@ export function Team({ app }) {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+// Shown until the manager clicks the sign-in link, so the team is saved to their account
+function SyncBanner({ app }) {
+  const [state, setState] = useState('idle');
+  const email = getTester()?.email;
+  const sentBefore = linkWasSent();
+  const resend = async () => {
+    setState('sending');
+    try { await app.sendLink(email); setState('sent'); } catch { setState('error'); }
+  };
+  return (
+    <div className="banner" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+      <span className="small strong">Simpan tim Anda ke akun</span>
+      <span className="small" style={{ color: 'var(--text-2)' }}>
+        {state === 'sent'
+          ? `Tautan masuk sudah kami kirim ke ${email}. Buka email tersebut dan klik tautannya.`
+          : sentBefore
+            ? `Kami sudah mengirim tautan masuk ke ${email}. Klik tautan itu agar tim Anda tersimpan di akun dan bisa dibuka di perangkat lain.`
+            : `Kirim tautan masuk ke ${email}, lalu klik tautannya agar tim Anda tersimpan di akun dan bisa dibuka di perangkat lain.`}
+        {state === 'error' && ' Tautan belum bisa dikirim, coba lagi beberapa saat lagi.'}
+      </span>
+      {state !== 'sent' && <button className="link-btn" disabled={state === 'sending'} onClick={resend}>{state === 'sending' ? 'Mengirim…' : sentBefore ? 'Kirim ulang tautan' : 'Kirim tautan masuk'}</button>}
     </div>
   );
 }
@@ -345,11 +373,15 @@ export function Account({ app }) {
           <span style={{ fontWeight: 500 }}>Beri masukan</span>
           <span className="small muted">Kirim ke tim Managio</span>
         </button>
+        <div className="list-row"><span style={{ fontWeight: 500 }}>Sinkronisasi antar perangkat</span><span className="small muted">{app.session ? (app.syncState === 'error' ? 'Gagal menyimpan, akan dicoba lagi' : 'Aktif') : 'Belum aktif · klik tautan di email'}</span></div>
         <div className="list-row"><span style={{ fontWeight: 500 }}>Pengingat notifikasi dan email</span><span className="small muted">Segera hadir</span></div>
       </div>
-      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tersimpan di browser ini. Jika data browser dihapus atau Anda berganti perangkat, data tim tidak bisa dipulihkan.</div>
+      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</div>
       {app.myMembers.length > 0 && (
-        <button className="btn danger" onClick={() => { if (window.confirm('Hapus semua anggota tim dan sesinya dari browser ini?')) app.resetMyTeam(); }}>Hapus semua data tim saya</button>
+        <button className="btn danger" onClick={() => { if (window.confirm('Hapus semua anggota tim dan sesinya dari akun Anda?')) app.resetMyTeam(); }}>Hapus semua data tim saya</button>
+      )}
+      {app.session && (
+        <button className="btn ghost" onClick={() => { if (window.confirm('Keluar dari akun di perangkat ini? Tim Anda tetap tersimpan di akun dan muncul lagi saat Anda masuk.')) app.signOutEverywhere(); }}>Keluar dari akun</button>
       )}
     </div>
   );

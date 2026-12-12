@@ -2,8 +2,8 @@
 // The publishable key is safe in the browser: row level security allows INSERT only, never SELECT.
 
 export const APP_VERSION = 'beta-0.1';
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://bervlosjswfmqhxisikn.supabase.co';
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_sBZ0HOHgnNFMzG7LU4A0rg_ns6Oumq9';
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://bervlosjswfmqhxisikn.supabase.co';
+export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_sBZ0HOHgnNFMzG7LU4A0rg_ns6Oumq9';
 
 const K = { tester: 'managio.tester.v1', queue: 'managio.feedbackQueue.v1', asked: 'managio.asked.v1' };
 const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
@@ -23,6 +23,9 @@ async function insert(table, row) {
 
 // ── Tester ───────────────────────────────────────────────
 export const getTester = () => read(K.tester, null);
+// Restores the profile on a new device after sign-in
+export const saveTester = (t) => write(K.tester, t);
+export const clearTester = () => { try { localStorage.removeItem(K.tester); } catch { /* storage optional */ } };
 
 export async function registerTester({ name, email, jobTitle = '', company = '' }) {
   const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), jobTitle: jobTitle.trim(), company: company.trim(), joinedAt: new Date().toISOString() };

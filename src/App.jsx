@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EXAMPLE_MEMBERS } from './data.js';
 import { diagnose } from './engine.js';
 import { PAYWALL_ENABLED } from './config.js';
@@ -9,7 +9,8 @@ import { Paywall, Situation, Picker, Quiz, Result, Live } from './screens/Case.j
 import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
-import { getTester, flushQueue } from './beta.js';
+import { getTester, saveTester, clearTester, flushQueue } from './beta.js';
+import { supabase, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
 const NAV_SCREENS = ['team', 'learn', 'progress'];
 const NO_SIDEBAR = ['login', 'culture', 'live'];
@@ -19,8 +20,10 @@ const CONTENT_W = {
   addMember: '560px', feedback: '600px', followup: '680px', done: '520px', escalate: '680px', spGuide: '720px', account: '640px',
 };
 const STORAGE_KEY = 'managio.myTeam.v1';
+const REGISTER_KEY = 'managio.register.v1';
 
-// Testing phase: the user's own team is kept in this browser only.
+// The team is cached in this browser and, once the manager signs in, synced to their Managio account.
+const loadRegister = () => { try { return localStorage.getItem(REGISTER_KEY) || 'formal'; } catch { return 'formal'; } };
 const loadTeam = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []; } catch { return []; } };
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 
@@ -28,7 +31,7 @@ export default function App() {
   const [view, setView] = useState(() => (window.location.hash === '#/landing' ? 'landing' : 'app'));
   // Returning beta testers skip signup and land on their team
   const [screen, setScreen] = useState(() => (getTester() ? 'team' : 'login'));
-  const [register, setRegister] = useState('formal');
+  const [register, setRegister] = useState(loadRegister);
   const [plan, setPlan] = useState('monthly');
   const [mode, setMode] = useState('mine'); // 'mine' | 'example'
   const [myMembers, setMyMembers] = useState(loadTeam);
@@ -42,13 +45,73 @@ export default function App() {
   const [saved, setSaved] = useState(false);
   const [addStart, setAddStart] = useState(false);
   const [talkRateFor, setTalkRateFor] = useState(null);
+  const [session, setSession] = useState(null);
+  const [syncState, setSyncState] = useState('off'); // off | syncing | on | error
+  const firstSave = useRef(true);
+  const fromRemote = useRef(null); // updated_at of a team just pulled from the account
+  const latest = useRef({ myMembers: [], register: 'formal' });
+  latest.current = { myMembers, register };
 
   useEffect(() => {
     const onHash = () => setView(window.location.hash === '#/landing' ? 'landing' : 'app');
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(myMembers)); } catch { /* storage optional */ } }, [myMembers]);
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(myMembers)); } catch { /* storage optional */ }
+    if (firstSave.current) { firstSave.current = false; return; }
+    if (fromRemote.current) { setLocalUpdatedAt(fromRemote.current); fromRemote.current = null; return; }
+    setLocalUpdatedAt();
+  }, [myMembers]);
+  useEffect(() => { try { localStorage.setItem(REGISTER_KEY, register); } catch { /* storage optional */ } }, [register]);
+
+  // Account session (email link sign-in)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  // On sign-in: take the newer of the account copy and this browser's copy
+  const userId = session?.user?.id ?? null;
+  useEffect(() => {
+    if (!userId) { setSyncState('off'); return undefined; }
+    let cancelled = false;
+    (async () => {
+      setSyncState('syncing');
+      try {
+        const row = await pullUserData();
+        if (cancelled) return;
+        const local = latest.current.myMembers;
+        const localTs = getLocalUpdatedAt();
+        const remoteWins = row && Array.isArray(row.team) && row.team.length > 0
+          && (local.length === 0 || !localTs || new Date(row.updated_at) >= new Date(localTs));
+        if (remoteWins) {
+          fromRemote.current = row.updated_at;
+          setMyMembers(row.team);
+          if (row.settings?.register) setRegister(row.settings.register);
+        }
+        if (!getTester()) {
+          saveTester(row?.profile ?? { id: userId, name: session.user.email?.split('@')[0] ?? '', email: session.user.email ?? '', joinedAt: new Date().toISOString() });
+          setScreen((sc) => (sc === 'login' ? 'team' : sc));
+        }
+        if (!remoteWins) await pushUserData(userId, { team: local, profile: getTester(), settings: { register: latest.current.register } });
+        if (!cancelled) setSyncState('on');
+      } catch {
+        if (!cancelled) setSyncState('error');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After that, every change is saved to the account a moment later
+  useEffect(() => {
+    if (!userId || syncState !== 'on') return undefined;
+    const t = setTimeout(() => {
+      pushUserData(userId, { team: myMembers, profile: getTester(), settings: { register } }).catch(() => setSyncState('error'));
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [myMembers, register, userId, syncState]);
   useEffect(() => { flushQueue(); }, []); // resend any feedback saved while offline
 
   const all = [...myMembers, ...exampleMembers];
@@ -63,6 +126,15 @@ export default function App() {
 
   const app = {
     screen, go, register, setRegister, plan, setPlan, formal: register === 'formal',
+    session, syncState,
+    sendLink: (email) => sendSignInLink(email ?? getTester()?.email ?? ''),
+    signOutEverywhere: async () => {
+      await signOut();
+      try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('managio.teamUpdatedAt.v1'); } catch { /* storage optional */ }
+      clearTester();
+      window.location.hash = '#/';
+      window.location.reload();
+    },
     mode, setMode, myMembers, exampleMembers, member, caseType, presetMember,
     members: mode === 'mine' ? myMembers : exampleMembers,
 

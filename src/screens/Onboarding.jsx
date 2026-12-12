@@ -14,6 +14,7 @@ export function Login({ app }) {
     if (!valid || busy) return;
     setBusy(true);
     await registerTester({ name, email, jobTitle, company });
+    app.sendLink(email).catch(() => {}); // sign-in link for syncing; the app works right away without it
     app.go('culture');
   };
   return (
@@ -36,9 +37,40 @@ export function Login({ app }) {
       <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan mulai'}</button>
       <div className="tint auth-hide" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '14px 16px', borderRadius: 16 }}>
         <Chat />
-        <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi.</span>
+        <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi. Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</span>
       </div>
+      <SignInWithEmail app={app} />
     </form>
+  );
+}
+
+// Returning users on a new device: one email link brings their team back
+function SignInWithEmail({ app }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState('idle'); // idle | sending | sent | error
+  const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const send = async () => {
+    if (!valid) return;
+    setState('sending');
+    try { await app.sendLink(email); setState('sent'); } catch { setState('error'); }
+  };
+  if (!open) {
+    return <button type="button" className="link-btn" onClick={() => setOpen(true)}>Sudah pernah daftar? Masuk dengan email</button>;
+  }
+  return (
+    <div className="soft" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <span className="strong">Masuk dengan email</span>
+      {state === 'sent' ? (
+        <span className="small" style={{ color: 'var(--text-2)' }}>Tautan masuk sudah kami kirim ke {email.trim()}. Buka email tersebut di perangkat ini, lalu klik tautannya. Tim Anda akan langsung muncul.</span>
+      ) : (
+        <>
+          <label className="field">Email yang Anda pakai saat mendaftar<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" /></label>
+          <button type="button" className="btn outline" disabled={!valid || state === 'sending'} onClick={send}>{state === 'sending' ? 'Mengirim…' : 'Kirim tautan masuk'}</button>
+          {state === 'error' && <span className="small" style={{ color: 'var(--problem-text)' }}>Tautan belum bisa dikirim. Coba lagi beberapa saat lagi.</span>}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -89,7 +121,7 @@ export function AuthLayout({ children }) {
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', maxWidth: 380 }}>
             <Chat />
-            <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi.</span>
+            <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi. Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</span>
           </div>
         </div>
       </aside>
