@@ -51,7 +51,7 @@ export async function flushQueue() {
   write(K.queue, left);
 }
 
-export async function sendFeedback({ kind, rating, comment = '', topic, caseType, caseKey, outcome }) {
+export async function sendFeedback({ kind, rating, comment = '', topic, caseType, caseKey, outcome, testimonialConsent = false }) {
   const t = getTester();
   const row = {
     tester_id: t?.id ?? 'anonymous',
@@ -62,6 +62,7 @@ export async function sendFeedback({ kind, rating, comment = '', topic, caseType
     case_type: caseType ?? null,
     case_key: caseKey ?? null,
     outcome: outcome ?? null,
+    testimonial_consent: Boolean(testimonialConsent),
     app_version: APP_VERSION,
     screen_width: window.innerWidth,
   };

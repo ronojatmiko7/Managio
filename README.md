@@ -77,3 +77,15 @@ Beta testers are Founding Members: every Managio feature, including future ones,
 `docs/email/magic-link.html` is pasted into Supabase → Authentication → Email Templates → Magic Link (subject: "Tautan masuk ke akun Anda").
 The Supabase project is shared with LeaderLens, so the template has two branches: requests from Managio (matched on the redirect address) get the Managio email, everything else gets a neutral LeaderLens email.
 The Managio link points at the app itself (`/?token_hash=…&type=email`), and `completeEmailLinkFromUrl()` in `src/sync.js` verifies it. When the app moves to managio.performa.co.id, the address is already in the template's list.
+
+## Testimonials
+
+The feedback form has an opt-in checkbox (unchecked by default): the tester agrees that their name, jabatan and perusahaan can appear with their review on the landing page. It is stored as `managio_feedback.testimonial_consent`. To list usable testimonials in the Supabase SQL editor:
+
+```sql
+select f.created_at, t.name, t.job_title, t.company, f.rating, f.comment
+from managio_feedback f
+join managio_beta_testers t on t.tester_id = f.tester_id
+where f.testimonial_consent and f.comment is not null
+order by f.rating desc, f.created_at desc;
+```
