@@ -16,7 +16,7 @@ export default function RatingCard({ askKey, kind, question, hint, scale = 5, me
   if (state === 'hidden') return null;
   if (state === 'sent') {
     return (
-      <div className={`toast ${className}`} role="status"><CheckCircle fill="var(--good)" stroke="#FFFFFF" />Terima kasih. Review jujur Anda langsung sampai ke tim Managio.</div>
+      <div className={`toast ${className}`} role="status"><CheckCircle fill="var(--good)" stroke="#FFFFFF" />Terima kasih. Masukan Anda langsung sampai ke tim Managio.</div>
     );
   }
   return (
