@@ -1,5 +1,6 @@
 // Diagnosis engine + DRAFT templates (to be reviewed by Rono before launch).
 // Pure functions: answers in, labels/scripts/plans out. No AI, fully predictable.
+import { STYLE_SCRIPTS, FACTS_STYLE, FACTS_CUE_STYLE, APPRECIATION_CUE_STYLE } from './styleScripts.js';
 
 const STYLES = [
   { name: 'cepat dan tegas', tip: 'buat percakapannya singkat dan langsung ke inti' },
@@ -222,6 +223,21 @@ export function buildCase(member, formal) {
     .replaceAll('{you}', you);
 
   // Dates are chosen by the manager. Example members keep sample dates so the demo reads naturally.
+  // Opening, facts or appreciation, and closing follow the person's work style (question 7)
+  const si = Math.min(Math.max(kase.answers?.[6] ?? 0, 0), 3);
+  const S = STYLE_SCRIPTS[d.key] ?? {};
+  const styledScript = t.script.map(([title, text]) => {
+    if (title === 'Pembuka' && S.open) return [title, S.open[si]];
+    if (title === 'Penutup' && S.close) return [title, S.close[si]];
+    if (title === 'Fakta') return [title, `${FACTS_STYLE[si]} ${text}`];
+    if (title === 'Apresiasi' && S.appreciation) return [title, S.appreciation[si]];
+    return [title, text];
+  });
+  const styledCues = t.cues.map(([label, text], i) => {
+    if (i === 0 && S.cueOpen) return [label, S.cueOpen[si]];
+    if (i === 1) return [label, `${text} ${isUnder ? FACTS_CUE_STYLE[si] : APPRECIATION_CUE_STYLE[si]}`];
+    return [label, text];
+  });
   const offsets = t.offsets ?? [0, 3, 7, 14];
   const isExample = String(member.id ?? '').startsWith('ex-');
   const dateOf = (i) => {
@@ -258,9 +274,10 @@ export function buildCase(member, formal) {
     diagnosis: fill(t.diagnosis),
     why,
     chips: [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
-    script: t.script.map(([title, text]) => ({ title, text: fill(text) })),
+    script: styledScript.map(([title, text]) => ({ title, text: fill(text) })),
+    styleNote: `Naskah ini sudah disesuaikan dengan gaya kerja ${name} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
     plan,
-    cues: t.cues.map(([label, text]) => ({ label, text: fill(text) })),
+    cues: styledCues.map(([label, text]) => ({ label, text: fill(text) })),
     followQ: isUnder ? 'Sudah membaik?' : 'Masih bersemangat dan terlibat?',
     followHint: isUnder
       ? `Bandingkan hasil kerja ${name} dengan hal-hal yang telah disepakati dalam percakapan.`
