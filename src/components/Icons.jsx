@@ -3,10 +3,7 @@ const tint = 'var(--primary-tint-2)';
 const base = { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'none' };
 
 export const Logo = ({ size = 32 }) => (
-  <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
-    <rect x="2" y="2" width="32" height="32" rx="10" fill="var(--primary)" />
-    <path d="M10 25V12.5l8 8 8-8V25" fill="none" stroke="var(--on-primary)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  <img src="/logo.png" width={size} height={size} alt="" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }} />
 );
 
 export const Back = () => (

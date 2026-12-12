@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { registerTester } from '../beta.js';
+import { sendSignInLink } from '../sync.js';
 import { CHALLENGE_QUIZ, CHALLENGES, scoreChallenge } from '../landingQuiz.js';
-import { Logo, Lock, CheckCircle } from '../components/Icons.jsx';
+import { Logo, CheckCircle } from '../components/Icons.jsx';
 
 const HEADLINE = 'Tingkatkan kinerja tim Anda dengan metode yang tepat';
 const stepNum = { width: 36, height: 36, borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary-pressed)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
@@ -137,17 +138,15 @@ export default function Landing() {
         <div className="lp-trust">
           <section className="card" style={{ padding: 20, borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
             <h2 className="h2" style={{ fontSize: '1.25rem' }}>Siapa di balik Managio</h2>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              <div className="placeholder" style={{ width: 64, height: 64, fontSize: 10, padding: 6 }}>Foto<br />Rono</div>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+              <div style={{ width: 132, height: 160, borderRadius: 16, background: 'var(--primary-tint)', overflow: 'hidden', flexShrink: 0 }}>
+                <img src="/rono-half.webp" alt="Rono Jatmiko" width={132} height={160} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+              </div>
               <span style={{ fontSize: '.9375rem', lineHeight: 1.45 }}>Rono Jatmiko, lulusan Psikologi UI, 16+ tahun sebagai konsultan manajemen dan trainer leadership, mantan Head of L&amp;D EY Indonesia.</span>
             </div>
             <span className="small muted">Panduan di aplikasi merujuk pada Skill/Will Matrix (Max Landsberg), model DISC (William Moulton Marston), dan Behavior Engineering Model (Thomas Gilbert). Hasilnya merupakan panduan awal untuk memahami situasi, sehingga tetap perlu Anda pastikan melalui percakapan langsung.</span>
           </section>
 
-          <section className="tint" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: 16 }}>
-            <Lock />
-            <span className="small" style={{ color: 'var(--text-2)' }}>Data tim Anda tidak pernah dibagikan ke perusahaan, dan Anda bisa menghapus seluruh riwayat kapan saja.</span>
-          </section>
         </div>
 
         <a href="#kuis" className="btn fab lp-cta" style={{ textDecoration: 'none', fontSize: '1.0625rem' }} onClick={toQuiz}>Cek tantangan Anda</a>
@@ -162,12 +161,15 @@ function BetaSignup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const valid = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const [jobTitle, setJobTitle] = useState('');
+  const [company, setCompany] = useState('');
+  const valid = name.trim() && jobTitle.trim() && company.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const submit = async (e) => {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
-    await registerTester({ name, email });
+    await registerTester({ name, email, jobTitle, company });
+    await sendSignInLink(email).catch(() => {});
     window.location.hash = '#/';
     window.location.reload();
   };
@@ -176,7 +178,10 @@ function BetaSignup() {
       <span className="strong">Gabung sebagai beta tester, gratis selamanya</span>
       <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Anda" required /></label>
       <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" required /></label>
+      <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Contoh: Area Manager" autoComplete="organization-title" required /></label>
+      <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Nama perusahaan Anda" autoComplete="organization" required /></label>
       <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan buka aplikasi'}</button>
+      <span className="caption muted">Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</span>
     </form>
   );
 }

@@ -5,6 +5,7 @@ import { TESTING_MODE } from '../config.js';
 import { getTester, wasAsked, npsDue } from '../beta.js';
 import RatingCard from '../components/Rating.jsx';
 import FocusRail from '../components/FocusRail.jsx';
+import { linkWasSent } from '../sync.js';
 import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
@@ -91,6 +92,8 @@ export function Team({ app }) {
         Satu langkah kecil yang dilakukan dengan konsisten.
       </FocusRail>
 
+      {mine && !app.session && getTester()?.email && <SyncBanner app={app} />}
+
       {app.saved && !talkMember && (
         <div className="toast" role="status">
           <CheckCircle fill="var(--good)" stroke="#FFFFFF" />
@@ -153,7 +156,6 @@ export function Team({ app }) {
 
       {list.length === 0 ? (
         <div className="card pad" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14, padding: 28, boxShadow: 'none' }}>
-          <div className="placeholder" style={{ width: 112, height: 112 }}>Ilustrasi Mentor<br />pose menyambut</div>
           <h2 className="h2">Tambahkan anggota tim pertama Anda</h2>
           <p className="small muted" style={{ margin: 0, maxWidth: 380 }}>Cukup nama dan jabatannya. Setelah itu Anda bisa memulai sesi untuk anggota tim yang kinerjanya turun atau yang kinerjanya bagus.</p>
           <button className="btn" onClick={() => app.openAdd(false)}><Plus color="var(--on-primary)" />Tambah anggota tim</button>
@@ -191,6 +193,31 @@ export function Team({ app }) {
   );
 }
 
+// Shown until the manager clicks the sign-in link, so the team is saved to their account
+function SyncBanner({ app }) {
+  const [state, setState] = useState('idle');
+  const email = getTester()?.email;
+  const sentBefore = linkWasSent();
+  const resend = async () => {
+    setState('sending');
+    try { await app.sendLink(email); setState('sent'); } catch { setState('error'); }
+  };
+  return (
+    <div className="banner" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+      <span className="small strong">Simpan tim Anda ke akun</span>
+      <span className="small" style={{ color: 'var(--text-2)' }}>
+        {state === 'sent'
+          ? `Tautan masuk sudah kami kirim ke ${email}. Buka email tersebut dan klik tautannya.`
+          : sentBefore
+            ? `Kami sudah mengirim tautan masuk ke ${email}. Klik tautan itu agar tim Anda tersimpan di akun dan bisa dibuka di perangkat lain.`
+            : `Kirim tautan masuk ke ${email}, lalu klik tautannya agar tim Anda tersimpan di akun dan bisa dibuka di perangkat lain.`}
+        {state === 'error' && ' Tautan belum bisa dikirim, coba lagi beberapa saat lagi.'}
+      </span>
+      {state !== 'sent' && <button className="link-btn" disabled={state === 'sending'} onClick={resend}>{state === 'sending' ? 'Mengirim…' : sentBefore ? 'Kirim ulang tautan' : 'Kirim tautan masuk'}</button>}
+    </div>
+  );
+}
+
 export function BottomNav({ app }) {
   const Tab = ({ id, label, icon }) => (
     <button className={`tab${app.screen === id ? ' active' : ''}`} aria-current={app.screen === id ? 'page' : undefined} onClick={() => app.go(id)}>
@@ -210,7 +237,6 @@ export function Soon({ kind }) {
   const learn = kind === 'learn';
   return (
     <div className="screen center with-nav" style={{ gap: 18, padding: '32px 32px 120px' }}>
-      <div className="placeholder" style={{ width: 140, height: 140 }}>Ilustrasi Mentor<br />pose berpikir</div>
       <span className="chip brand">Segera hadir</span>
       <h1 className="h1">{learn ? 'Belajar segera hadir' : 'Progres segera hadir'}</h1>
       <p className="body muted">
@@ -333,6 +359,7 @@ export function Account({ app }) {
       <div className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
         <span className="strong">{t?.name ?? 'Beta tester'}</span>
+        {(t?.jobTitle || t?.company) && <span className="small" style={{ color: 'var(--text-2)' }}>{[t.jobTitle, t.company].filter(Boolean).join(' · ')}</span>}
         <span className="small muted">{t?.email}</span>
         <span className="small" style={{ color: 'var(--text-2)' }}>Sebagai beta tester, Anda mendapat semua fitur Managio, termasuk fitur yang akan datang, gratis selamanya.</span>
       </div>
@@ -346,11 +373,15 @@ export function Account({ app }) {
           <span style={{ fontWeight: 500 }}>Beri masukan</span>
           <span className="small muted">Kirim ke tim Managio</span>
         </button>
+        <div className="list-row"><span style={{ fontWeight: 500 }}>Sinkronisasi antar perangkat</span><span className="small muted">{app.session ? (app.syncState === 'error' ? 'Gagal menyimpan, akan dicoba lagi' : 'Aktif') : 'Belum aktif · klik tautan di email'}</span></div>
         <div className="list-row"><span style={{ fontWeight: 500 }}>Pengingat notifikasi dan email</span><span className="small muted">Segera hadir</span></div>
       </div>
-      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tidak dibagikan kepada perusahaan dan tetap tersimpan di browser ini. Kami hanya menerima nama, email, dan penilaian yang Anda kirimkan.</div>
+      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</div>
       {app.myMembers.length > 0 && (
-        <button className="btn danger" onClick={() => { if (window.confirm('Hapus semua anggota tim dan sesinya dari browser ini?')) app.resetMyTeam(); }}>Hapus semua data tim saya</button>
+        <button className="btn danger" onClick={() => { if (window.confirm('Hapus semua anggota tim dan sesinya dari akun Anda?')) app.resetMyTeam(); }}>Hapus semua data tim saya</button>
+      )}
+      {app.session && (
+        <button className="btn ghost" onClick={() => { if (window.confirm('Keluar dari akun di perangkat ini? Tim Anda tetap tersimpan di akun dan muncul lagi saat Anda masuk.')) app.signOutEverywhere(); }}>Keluar dari akun</button>
       )}
     </div>
   );

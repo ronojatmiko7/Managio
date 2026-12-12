@@ -313,7 +313,7 @@ a { color: var(--primary-pressed); }
   .lp-pricing > .option { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
   .lp-pricing > .option > span:last-child { align-items: flex-start !important; }
   .lp-quiz { max-width: 640px; margin: 0 auto; padding: 32px !important; }
-  .lp-trust { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: stretch; }
+  .lp-trust { max-width: 760px; width: 100%; margin: 0 auto; }
   .lp-cta { align-self: center; padding: 0 40px; }
 }
 

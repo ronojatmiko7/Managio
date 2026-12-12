@@ -64,7 +64,7 @@ export default function Feedback({ app }) {
       </fieldset>
 
       <label className="field">
-        Masukan Anda
+        Review jujur Anda
         <textarea className="note" rows={5} value={comment} onChange={(e) => setComment(e.target.value)}
           placeholder="Contoh: panduan percakapan untuk anggota tim yang tidak sependapat terasa terlalu panjang saat digunakan." />
       </label>
