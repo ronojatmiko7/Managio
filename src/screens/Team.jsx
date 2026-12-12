@@ -7,7 +7,7 @@ import PricingCard from '../components/PricingCard.jsx';
 import RatingCard from '../components/Rating.jsx';
 import FocusRail from '../components/FocusRail.jsx';
 import { linkWasSent } from '../sync.js';
-import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star } from '../components/Icons.jsx';
+import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star, Close } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
   return <span className={`chip ${status}`}><span className={`dot ${status}`} />{STATUS[status]}</span>;
@@ -96,6 +96,19 @@ export function Team({ app }) {
 
       {mine && !app.session && getTester()?.email && <SyncBanner app={app} />}
       {mine && outcomeRated() && !wasAsked(PRICING_KEY) && <PricingCard />}
+      {app.showInstallCard && (
+        <div className="banner" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <img src="/icon-192.png" width={40} height={40} alt="" style={{ borderRadius: 10, flexShrink: 0 }} />
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
+              <span className="small strong">Pasang Managio di ponsel</span>
+              <span className="caption" style={{ color: 'var(--text-2)' }}>Buka Managio langsung dari layar utama, seperti aplikasi lainnya.</span>
+            </span>
+            <button className="rating-skip" aria-label="Tutup" onClick={app.dismissInstall}><Close /></button>
+          </div>
+          <button className="btn" style={{ minHeight: 44 }} onClick={app.install}>Pasang</button>
+        </div>
+      )}
 
       {app.saved && !talkMember && (
         <div className="toast" role="status">
@@ -407,6 +420,12 @@ export function Account({ app }) {
           <span style={{ fontWeight: 500 }}>Beri masukan</span>
           <span className="small muted">Kirim ke tim Managio</span>
         </button>
+        {app.canInstall && (
+          <button className="list-row" style={{ width: '100%', border: 'none', borderBottom: '1px solid var(--divider)', background: 'none' }} onClick={app.install}>
+            <span style={{ fontWeight: 500 }}>Pasang di ponsel</span>
+            <span className="small muted">Tambahkan ke layar utama</span>
+          </button>
+        )}
         <div className="list-row"><span style={{ fontWeight: 500 }}>Sinkronisasi antar perangkat</span><span className="small muted">{app.session ? (app.syncState === 'error' ? 'Gagal menyimpan, akan dicoba lagi' : 'Aktif') : 'Belum aktif · klik tautan di email'}</span></div>
         <div className="list-row"><span style={{ fontWeight: 500 }}>Pengingat notifikasi dan email</span><span className="small muted">Segera hadir</span></div>
       </div>

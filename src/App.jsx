@@ -55,6 +55,8 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [syncState, setSyncState] = useState('off'); // off | syncing | on | error
   const [profileRev, setProfileRev] = useState(0);
+  const [installEvent, setInstallEvent] = useState(null);
+  const [installDismissed, setInstallDismissed] = useState(() => { try { return Boolean(localStorage.getItem('managio.installDismissed.v1')); } catch { return false; } });
   const nav = useRef(null);
   if (nav.current === null) nav.current = [screen];
   const firstSave = useRef(true);
@@ -123,6 +125,15 @@ export default function App() {
     return () => clearTimeout(t);
   }, [myMembers, register, userId, syncState, profileRev]);
   useEffect(() => { flushQueue(); }, []);
+  // Android Chrome offers installation through this event; other platforms simply never show the button
+  useEffect(() => {
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const onPrompt = (e) => { if (!isAndroid) return; e.preventDefault(); setInstallEvent(e); };
+    const onInstalled = () => setInstallEvent(null);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => { window.removeEventListener('beforeinstallprompt', onPrompt); window.removeEventListener('appinstalled', onInstalled); };
+  }, []);
   useEffect(() => {
     window.history.replaceState({ managio: true, screen: nav.current[0], idx: 0 }, '');
     const onPop = (e) => {
@@ -169,6 +180,15 @@ export default function App() {
   const app = {
     screen, go, register, setRegister, plan, setPlan, formal: register === 'formal',
     session, syncState,
+    canInstall: Boolean(installEvent),
+    showInstallCard: Boolean(installEvent) && !installDismissed,
+    install: async () => {
+      if (!installEvent) return;
+      installEvent.prompt();
+      try { await installEvent.userChoice; } catch { /* dialog closed */ }
+      setInstallEvent(null);
+    },
+    dismissInstall: () => { setInstallDismissed(true); try { localStorage.setItem('managio.installDismissed.v1', '1'); } catch { /* storage optional */ } },
     sendLink: (email) => sendSignInLink(email ?? getTester()?.email ?? ''),
     signOutEverywhere: async () => {
       await signOut();
