@@ -194,6 +194,7 @@ export function Result({ app }) {
         </section>
 
         <Section className="r-script" title="Naskah percakapan" open={open.script} onToggle={() => toggle('script')}>
+          <div className="soft small" style={{ color: 'var(--text-2)' }}>{c.styleNote}</div>
           {c.script.map((s, i) => (
             <div key={s.title} style={{ display: 'flex', gap: 12 }}>
               <span className="step-num">{i + 1}</span>
