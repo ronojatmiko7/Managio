@@ -1,4 +1,5 @@
 import { buildCase, talked, doneCount, ACTION_STEPS } from '../engine.js';
+import StepDate from '../components/StepDate.jsx';
 import { Check, Doc, Warning, Chat } from '../components/Icons.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { BackButton } from './Team.jsx';
@@ -62,20 +63,24 @@ export function Followup({ app }) {
         {items.map((p, i) => {
           const on = m.case.ticks[i];
           return (
-            <button key={p.text} className={`check${on ? ' done' : ''}`} aria-pressed={on}
-              onClick={() => { if (!on) chime(); app.toggleTick(m.id, i); }}>
-              <span className="check-box">{on && <Check />}</span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span className="caption strong muted" style={{ textTransform: 'capitalize' }}>{i === 0 ? `Percakapan · ${p.date}` : p.date}</span>
-                <span className="check-text" style={{ fontSize: '.9375rem', lineHeight: 1.4 }}>{p.text}</span>
-              </span>
-            </button>
+            <div key={p.text} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <button className={`check${on ? ' done' : ''}`} aria-pressed={on}
+                onClick={() => { if (!on) chime(); app.toggleTick(m.id, i); }}>
+                <span className="check-box">{on && <Check />}</span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="caption strong muted">{['Percakapan', 'Langkah 2', 'Langkah 3'][i]}{p.date ? ` · ${p.date}` : ''}</span>
+                  <span className="check-text" style={{ fontSize: '.9375rem', lineHeight: 1.4 }}>{p.text}</span>
+                </span>
+              </button>
+              {!on && <div style={{ paddingLeft: 56 }}><StepDate value={p.iso} label={p.date ?? 'Tanggal'} onChange={(iso) => app.setStepDate(m.id, i, iso)} /></div>}
+            </div>
           );
         })}
       </div>
 
       <div className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Hasil · {c.plan[3].date}</span>
+        <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Tinjau hasil{c.plan[3].date ? ` · ${c.plan[3].date}` : ''}</span>
+        <StepDate value={c.plan[3].iso} label={c.plan[3].date ?? 'Tanggal tinjauan'} onChange={(iso) => app.setStepDate(m.id, 3, iso)} />
         <span style={{ fontSize: '1.0625rem', fontWeight: 700 }}>{c.followQ}</span>
         <span className="small" style={{ color: 'var(--text-2)' }}>
           {canJudge

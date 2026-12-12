@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { STATUS } from '../data.js';
 import { buildCase, fmtShort, todayLong, doneCount, ACTION_STEPS } from '../engine.js';
 import { TESTING_MODE } from '../config.js';
-import { getTester, wasAsked, npsDue } from '../beta.js';
+import { getTester, saveTester, wasAsked, npsDue } from '../beta.js';
 import RatingCard from '../components/Rating.jsx';
 import FocusRail from '../components/FocusRail.jsx';
 import { linkWasSent } from '../sync.js';
@@ -33,9 +33,10 @@ function nextActions(list, formal) {
     .filter((m) => m.case && !m.case.closed)
     .map((m) => {
       const c = buildCase(m, formal);
-      const step = c.next ?? { date: c.plan[3].date, due: new Date(new Date(m.case.createdAt).getTime() + 14 * 864e5), text: `Nilai hasilnya: ${c.followQ.toLowerCase()}` };
-      const diff = Math.round((startOfDay(step.due) - startOfDay(Date.now())) / 864e5);
-      const when = diff < 0 ? { tag: 'Terlambat', cls: 'problem' } : diff === 0 ? { tag: 'Hari ini', cls: 'watch' } : diff <= 7 ? { tag: 'Minggu ini', cls: 'brand' } : { tag: step.date, cls: 'neutral' };
+      const step = c.next ?? { date: c.plan[3].date, due: c.plan[3].due, text: `Nilai hasilnya: ${c.followQ.toLowerCase()}` };
+      // A step without a date sits right after overdue ones, so the manager schedules it
+      const diff = step.due ? Math.round((startOfDay(step.due) - startOfDay(Date.now())) / 864e5) : -0.5;
+      const when = !step.due ? { tag: 'Atur jadwal', cls: 'watch' } : diff < 0 ? { tag: 'Terlambat', cls: 'problem' } : diff === 0 ? { tag: 'Hari ini', cls: 'watch' } : diff <= 7 ? { tag: 'Minggu ini', cls: 'brand' } : { tag: step.date, cls: 'neutral' };
       return { m, c, step, diff, when };
     })
     .sort((a, b) => a.diff - b.diff);
@@ -112,6 +113,7 @@ export function Team({ app }) {
           hint="Pertanyaan mingguan untuk beta tester." />
       )}
 
+      <h2 className="h2">Apa yang ingin Anda lakukan hari ini?</h2>
       <ActionCards app={app} />
 
       <div className="segmented" role="tablist" aria-label="Pilih tim">
@@ -190,6 +192,33 @@ export function Team({ app }) {
         </>
       )}
     </div>
+  );
+}
+
+// Name, jabatan and perusahaan can be changed; email stays because it is the sign-in address
+function ProfileForm({ t, onDone }) {
+  const [name, setName] = useState(t?.name ?? '');
+  const [jobTitle, setJobTitle] = useState(t?.jobTitle ?? '');
+  const [company, setCompany] = useState(t?.company ?? '');
+  const valid = name.trim() && jobTitle.trim() && company.trim();
+  const save = (e) => {
+    e.preventDefault();
+    if (!valid) return;
+    saveTester({ ...t, name: name.trim(), jobTitle: jobTitle.trim(), company: company.trim() });
+    onDone(true);
+  };
+  return (
+    <form className="card pad" onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <span className="strong">Ubah data diri</span>
+      <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
+      <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} autoComplete="organization-title" required /></label>
+      <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" required /></label>
+      <span className="caption muted">Email {t?.email} dipakai untuk masuk ke akun, sehingga tidak bisa diubah dari halaman ini.</span>
+      <div className="row" style={{ gap: 10 }}>
+        <button type="submit" className="btn" disabled={!valid}>Simpan</button>
+        <button type="button" className="btn ghost" onClick={() => onDone(false)}>Batal</button>
+      </div>
+    </form>
   );
 }
 
@@ -276,7 +305,7 @@ export function Profile({ app }) {
 
   const history = c ? [
     ...(m.case.closed ? [[fmtShort(m.case.closedAt ?? m.case.createdAt), `Hasil: dinilai berhasil`]] : []),
-    ...c.plan.slice(0, ACTION_STEPS).filter((_, i) => m.case.ticks[i]).map((p) => [p.date, `Selesai: ${p.text}`]).reverse(),
+    ...c.plan.slice(0, ACTION_STEPS).filter((_, i) => m.case.ticks[i]).map((p) => [p.date ?? 'Tanpa tanggal', `Selesai: ${p.text}`]).reverse(),
     [fmtShort(m.case.createdAt), `Gambaran situasi: ${c.label}`],
     [fmtShort(m.case.createdAt), c.sessionLabel],
   ] : [];
@@ -304,11 +333,11 @@ export function Profile({ app }) {
               <span className="strong">Ringkasan perkembangan</span>
               <dl className="snapshot">
                 <dt>Gambaran situasi terakhir</dt><dd>{c.label}</dd>
-                <dt>Percakapan</dt><dd>{m.case.ticks[0] ? 'Sudah dilakukan' : `Belum · rencana ${c.plan[0].date}`}</dd>
+                <dt>Percakapan</dt><dd>{m.case.ticks[0] ? 'Sudah dilakukan' : (c.plan[0].date ? `Belum · rencana ${c.plan[0].date}` : 'Belum dijadwalkan')}</dd>
                 <dt>Langkah</dt><dd>{doneCount(m.case)} dari {ACTION_STEPS} selesai</dd>
                 <dt>{m.case.closed ? 'Hasil' : 'Langkah berikutnya'}</dt>
                 <dd>{m.case.closed ? 'Dinilai berhasil' : (c.next ? c.next.text : 'Nilai hasilnya')}</dd>
-                {!m.case.closed && (<><dt>Tinjauan hasil</dt><dd style={{ textTransform: 'capitalize' }}>{c.plan[3].date}</dd></>)}
+                {!m.case.closed && (<><dt>Tinjauan hasil</dt><dd style={{ textTransform: c.plan[3].date ? 'capitalize' : 'none' }}>{c.plan[3].date ?? 'Belum dijadwalkan'}</dd></>)}
               </dl>
               {!m.case.closed && <button className="btn ghost" style={{ alignSelf: 'flex-start', padding: 0, minHeight: 36 }} onClick={() => app.openFollowup(m.id)}>Buka rencana</button>}
             </div>
@@ -352,6 +381,7 @@ export function Profile({ app }) {
 
 export function Account({ app }) {
   const t = getTester();
+  const [editing, setEditing] = useState(false);
   return (
     <div className="screen">
       <BackButton onClick={() => app.go('team')} />
@@ -362,7 +392,9 @@ export function Account({ app }) {
         {(t?.jobTitle || t?.company) && <span className="small" style={{ color: 'var(--text-2)' }}>{[t.jobTitle, t.company].filter(Boolean).join(' · ')}</span>}
         <span className="small muted">{t?.email}</span>
         <span className="small" style={{ color: 'var(--text-2)' }}>Sebagai beta tester, Anda mendapat semua fitur Managio, termasuk fitur yang akan datang, gratis selamanya.</span>
+        {!editing && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setEditing(true)}>Ubah data diri</button>}
       </div>
+      {editing && <ProfileForm t={t} onDone={(saved) => { if (saved) app.profileSaved(); setEditing(false); }} />}
       <div className="card">
         <button className="list-row" style={{ width: '100%', border: 'none', borderBottom: '1px solid var(--divider)', background: 'none' }}
           onClick={() => app.setRegister(app.formal ? 'semi' : 'formal')}>

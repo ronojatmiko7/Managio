@@ -47,6 +47,7 @@ export default function App() {
   const [talkRateFor, setTalkRateFor] = useState(null);
   const [session, setSession] = useState(null);
   const [syncState, setSyncState] = useState('off'); // off | syncing | on | error
+  const [profileRev, setProfileRev] = useState(0);
   const firstSave = useRef(true);
   const fromRemote = useRef(null); // updated_at of a team just pulled from the account
   const latest = useRef({ myMembers: [], register: 'formal' });
@@ -111,7 +112,7 @@ export default function App() {
       pushUserData(userId, { team: myMembers, profile: getTester(), settings: { register } }).catch(() => setSyncState('error'));
     }, 1200);
     return () => clearTimeout(t);
-  }, [myMembers, register, userId, syncState]);
+  }, [myMembers, register, userId, syncState, profileRev]);
   useEffect(() => { flushQueue(); }, []); // resend any feedback saved while offline
 
   const all = [...myMembers, ...exampleMembers];
@@ -173,6 +174,12 @@ export default function App() {
 
     // Plan and follow-up
     openFollowup: (id) => { setMemberId(id); go('followup'); },
+    setStepDate: (id, i, iso) => updateMember(id, (m) => {
+      const dates = [...(m.case.dates ?? [])];
+      dates[i] = iso || '';
+      return { case: { ...m.case, dates } };
+    }),
+    profileSaved: () => setProfileRev((r) => r + 1),
     toggleTick: (id, i) => updateMember(id, (m) => ({ case: { ...m.case, ticks: m.case.ticks.map((v, j) => (j === i ? !v : v)) } })),
     markResolved: (id) => {
       updateMember(id, (m) => ({

@@ -6,6 +6,7 @@ import { TESTING_MODE } from '../config.js';
 import { Close, CheckCircle, Chevron, ChevronDown, Plus, Play, Circle } from '../components/Icons.jsx';
 import { BackButton, ActionCards } from './Team.jsx';
 import Stepper from '../components/Stepper.jsx';
+import StepDate from '../components/StepDate.jsx';
 import RatingCard from '../components/Rating.jsx';
 import { wasAsked } from '../beta.js';
 
@@ -209,13 +210,14 @@ export function Result({ app }) {
           {c.plan.map((p, i) => (
             <div key={p.text} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <span style={{ width: 10, height: 10, marginTop: 6, borderRadius: 999, border: '2px solid var(--primary)', background: i === 3 ? 'var(--primary)' : 'none', flexShrink: 0 }} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span className="caption strong muted" style={{ textTransform: 'capitalize' }}>{i === 3 ? `Tinjau hasil · ${p.date}` : p.date}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>
+                <span className="caption strong muted">{['Percakapan', 'Langkah 2', 'Langkah 3', 'Tinjau hasil'][i]}</span>
                 <span style={{ fontSize: '.9375rem', lineHeight: 1.45 }}>{p.text}</span>
+                <StepDate value={p.iso} label={p.date ?? 'Tanggal'} onChange={(iso) => app.setStepDate(m.id, i, iso)} />
               </div>
             </div>
           ))}
-          <p className="caption muted" style={{ margin: '4px 0 0' }}>Pengingat lewat notifikasi dan email segera hadir. Untuk sementara, pantau langkahnya dari halaman Tim.</p>
+          <p className="caption muted" style={{ margin: '4px 0 0' }}>Pilih tanggal untuk setiap langkah sesuai jadwal Anda. Langkah yang belum dijadwalkan akan muncul di halaman Tim sebagai pengingat.</p>
         </Section>
       </div>
     </div>

@@ -221,8 +221,18 @@ export function buildCase(member, formal) {
     .replaceAll('{You}', You)
     .replaceAll('{you}', you);
 
+  // Dates are chosen by the manager. Example members keep sample dates so the demo reads naturally.
   const offsets = t.offsets ?? [0, 3, 7, 14];
-  const plan = t.plan.map((text, i) => ({ date: fmtDate(addDays(kase.createdAt, offsets[i])), text: fill(text) }));
+  const isExample = String(member.id ?? '').startsWith('ex-');
+  const dateOf = (i) => {
+    const iso = kase.dates?.[i];
+    if (iso) return new Date(`${iso}T09:00:00`);
+    return isExample ? addDays(kase.createdAt, offsets[i]) : null;
+  };
+  const plan = t.plan.map((text, i) => {
+    const d = dateOf(i);
+    return { date: d ? fmtDate(d) : null, iso: kase.dates?.[i] ?? '', due: d, text: fill(text) };
+  });
 
   const why = isUnder
     ? `Jawaban pertanyaan 2 menunjukkan ${d.skill ? 'ia pernah berhasil melakukannya' : 'ia jarang atau belum pernah berhasil melakukannya'}. Jawaban pertanyaan 5 dan 6 menunjukkan ${d.will ? 'energi dan sikap yang baik' : 'energi atau sikap yang sedang turun'}.${d.clarity || d.environment ? ' Pertanyaan 3 dan 4 menunjukkan ada hambatan yang perlu Anda bereskan.' : ''} Karena gaya kerjanya ${d.style.name}, ${d.style.tip}.`
@@ -241,7 +251,7 @@ export function buildCase(member, formal) {
     meaning: isUnder
       ? { blocked: 'Kemampuan dan kemauannya terlihat, tetapi mungkin ada hambatan yang perlu diatasi.', unwilling: 'Kemampuannya terlihat, tetapi alasan di balik perubahan hasil kerjanya perlu digali.', untrained: 'Ia tampak mau berusaha, tetapi mungkin masih membutuhkan arahan atau latihan.', both: 'Ia mungkin membutuhkan arahan yang lebih jelas dan dukungan bertahap.' }[d.key]
       : { retain: 'Ada tanda bahwa ia mungkin sedang mempertimbangkan peluang lain. Tanyakan langsung apa yang ia pikirkan.', burnout: 'Beban kerjanya mungkin terlalu berat dan perlu ditinjau bersama.', recognize: 'Kontribusinya perlu diapresiasi secara lebih spesifik.', grow: 'Ia mungkin siap membahas peluang pengembangan berikutnya.' }[d.key],
-    next: nextIndex === -1 ? null : { index: nextIndex, date: plan[nextIndex].date, due: addDays(kase.createdAt, offsets[nextIndex]), text: plan[nextIndex].text },
+    next: nextIndex === -1 ? null : { index: nextIndex, date: plan[nextIndex].date, due: plan[nextIndex].due, text: plan[nextIndex].text },
     label: d.label,
     status: d.status,
     title: fill(t.title),

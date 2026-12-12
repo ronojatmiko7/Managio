@@ -35,7 +35,7 @@ To test on your phone over the same Wi-Fi: `npm run dev -- --host`, then open th
 
 1. **Easy to start.** Useful guidance in under three minutes.
 2. **Easy to apply.** Every output answers three questions: what should I understand, what should I say, what should I do next.
-3. **Easy to continue.** The manager always knows when and how to follow up.
+3. **Easy to continue.** The manager always knows when and how to follow up. The manager picks every date in the plan; the app never schedules on their behalf. Steps without a date show up on the team page as "Atur jadwal".
 
 The app can weigh several causes behind the scenes. The manager sees one likely situation, one script and one plan of three steps.
 
