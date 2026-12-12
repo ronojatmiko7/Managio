@@ -3,7 +3,7 @@ import { sendFeedback } from '../beta.js';
 import { CheckCircle } from '../components/Icons.jsx';
 import { BackButton } from './Team.jsx';
 
-const TOPICS = ['Diagnosis', 'Naskah percakapan', 'Tampilan', 'Ada error', 'Ide fitur', 'Lainnya'];
+const TOPICS = ['Gambaran situasi', 'Naskah percakapan', 'Tampilan', 'Ada error', 'Ide fitur', 'Lainnya'];
 
 // "Beri masukan": always available from the sidebar, the team header and Akun
 export default function Feedback({ app }) {
@@ -66,7 +66,7 @@ export default function Feedback({ app }) {
       <label className="field">
         Masukan Anda
         <textarea className="note" rows={5} value={comment} onChange={(e) => setComment(e.target.value)}
-          placeholder="Contoh: naskah untuk anak buah yang membela diri terasa terlalu panjang saat dipakai bicara." />
+          placeholder="Contoh: panduan percakapan untuk anggota tim yang tidak sependapat terasa terlalu panjang saat digunakan." />
       </label>
       <span className="caption muted">Hindari menyebut nama anggota tim Anda.</span>
       <button type="submit" className="btn" disabled={!ready}>Kirim masukan</button>

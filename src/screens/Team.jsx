@@ -15,9 +15,6 @@ export function BackButton({ onClick, label = 'Kembali' }) {
   return <button className="icon-btn" aria-label={label} onClick={onClick}><Back /></button>;
 }
 
-// Diagnosis outside the result screen reads as an indication about the situation, never a verdict on the person
-export const asIndikasi = (label = '') => `Indikasi: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
-
 const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'A';
 
 // One line under each member card
@@ -50,7 +47,7 @@ export function ActionCards({ app }) {
         <span className="action-icon"><TrendDown /></span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="strong">Ada yang kinerjanya turun</span>
-          <span className="caption muted">Diagnosis, naskah, dan rencana perbaikan</span>
+          <span className="caption muted">Gambaran situasi, panduan percakapan, dan rencana tindak lanjut</span>
         </span>
       </button>
       <button className="action-card perform" onClick={() => app.startSession('perform')}>
@@ -131,7 +128,7 @@ export function Team({ app }) {
         <div className="stats" aria-label="Ringkasan tim">
           <div className="stat"><span className="stat-num" style={{ color: attention ? 'var(--problem-text)' : undefined }}>{attention}</span><span className="caption muted">Perlu perhatian</span></div>
           <div className="stat"><span className="stat-num">{thisWeek}</span><span className="caption muted">Langkah minggu ini</span></div>
-          <div className="stat"><span className="stat-num" style={{ color: 'var(--good-text)' }}>{onTrack}</span><span className="caption muted">Sesuai jalur</span></div>
+          <div className="stat"><span className="stat-num" style={{ color: 'var(--good-text)' }}>{onTrack}</span><span className="caption muted">Sesuai harapan</span></div>
         </div>
       )}
 
@@ -177,7 +174,7 @@ export function Team({ app }) {
                   <StatusChip status={m.status} />
                 </span>
                 <span className="member-bottom caption muted">
-                  <span className="strong" style={{ color: 'var(--text-2)' }}>{m.case ? asIndikasi(m.label) : m.label}</span>
+                  <span className="strong" style={{ color: 'var(--text-2)' }}>{m.label}</span>
                   <span>{memberMeta(m)}</span>
                 </span>
               </button>
@@ -218,8 +215,8 @@ export function Soon({ kind }) {
       <h1 className="h1">{learn ? 'Belajar segera hadir' : 'Progres segera hadir'}</h1>
       <p className="body muted">
         {learn
-          ? 'Video singkat dan micro-lesson baru setiap minggu. Kami kabari begitu siap.'
-          : 'Streak mingguan dan riwayat sesi yang selesai. Kami kabari begitu siap.'}
+          ? 'Video dan materi pembelajaran singkat baru setiap minggu. Kami akan memberi tahu Anda saat fitur ini tersedia.'
+          : 'Catatan konsistensi mingguan dan riwayat sesi yang selesai. Kami akan memberi tahu Anda saat fitur ini tersedia.'}
       </p>
     </div>
   );
@@ -254,7 +251,7 @@ export function Profile({ app }) {
   const history = c ? [
     ...(m.case.closed ? [[fmtShort(m.case.closedAt ?? m.case.createdAt), `Hasil: dinilai berhasil`]] : []),
     ...c.plan.slice(0, ACTION_STEPS).filter((_, i) => m.case.ticks[i]).map((p) => [p.date, `Selesai: ${p.text}`]).reverse(),
-    [fmtShort(m.case.createdAt), asIndikasi(c.label)],
+    [fmtShort(m.case.createdAt), `Gambaran situasi: ${c.label}`],
     [fmtShort(m.case.createdAt), c.sessionLabel],
   ] : [];
 
@@ -272,7 +269,7 @@ export function Profile({ app }) {
           </div>
           <div className="chips">
             <StatusChip status={m.status} />
-            {m.case && <span className="chip brand">{asIndikasi(m.label)}</span>}
+            {m.case && <span className="chip brand wrap">{m.label}</span>}
             {m.example && <span className="chip neutral">Data contoh</span>}
           </div>
 
@@ -280,7 +277,7 @@ export function Profile({ app }) {
             <div className="card pad" style={{ display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'none' }}>
               <span className="strong">Ringkasan perkembangan</span>
               <dl className="snapshot">
-                <dt>Indikasi terakhir</dt><dd>{c.label}</dd>
+                <dt>Gambaran situasi terakhir</dt><dd>{c.label}</dd>
                 <dt>Percakapan</dt><dd>{m.case.ticks[0] ? 'Sudah dilakukan' : `Belum · rencana ${c.plan[0].date}`}</dd>
                 <dt>Langkah</dt><dd>{doneCount(m.case)} dari {ACTION_STEPS} selesai</dd>
                 <dt>{m.case.closed ? 'Hasil' : 'Langkah berikutnya'}</dt>
@@ -291,7 +288,7 @@ export function Profile({ app }) {
             </div>
           )}
           {c && (
-            <button className="btn outline" onClick={() => app.go('result')}>Lihat naskah dan diagnosis</button>
+            <button className="btn outline" onClick={() => app.go('result')}>Lihat panduan percakapan dan gambaran situasi</button>
           )}
 
           <label className="field" style={{ gap: 8 }}>
@@ -351,7 +348,7 @@ export function Account({ app }) {
         </button>
         <div className="list-row"><span style={{ fontWeight: 500 }}>Pengingat notifikasi dan email</span><span className="small muted">Segera hadir</span></div>
       </div>
-      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tidak pernah dibagikan ke perusahaan dan tetap tersimpan di browser ini. Yang kami terima hanya nama, email, dan penilaian Anda.</div>
+      <div className="soft small" style={{ color: 'var(--text-2)' }}>Data tim Anda tidak dibagikan kepada perusahaan dan tetap tersimpan di browser ini. Kami hanya menerima nama, email, dan penilaian yang Anda kirimkan.</div>
       {app.myMembers.length > 0 && (
         <button className="btn danger" onClick={() => { if (window.confirm('Hapus semua anggota tim dan sesinya dari browser ini?')) app.resetMyTeam(); }}>Hapus semua data tim saya</button>
       )}

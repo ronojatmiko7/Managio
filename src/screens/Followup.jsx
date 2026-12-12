@@ -141,10 +141,10 @@ export function Escalate({ app }) {
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <h1 className="h1">{first} belum membaik. Pilih langkah berikutnya.</h1>
-            <p className="body muted" style={{ fontSize: '.9375rem' }}>Mulailah dari percakapan yang lebih tegas. Gunakan jalur SP hanya setelah percakapan tegas tidak mengubah apa pun.</p>
+            <p className="body muted" style={{ fontSize: '.9375rem' }}>Mulailah dengan percakapan yang jelas dan tegas. Pertimbangkan jalur SP hanya setelah Anda memahami situasinya, menyampaikan harapan dengan jelas, dan memberi kesempatan untuk memperbaiki keadaan.</p>
           </div>
-          <OptionCard primary icon={<Doc />} iconBg="var(--primary-tint)" title="Ulangi diagnosis dengan sesi baru"
-            text="Jawab ulang 7 pertanyaan berdasarkan kondisi terbaru. Naskahnya menyesuaikan." onClick={() => app.openSituation(m.id)} />
+          <OptionCard primary icon={<Doc />} iconBg="var(--primary-tint)" title="Perbarui gambaran situasi"
+            text="Jawab kembali tujuh pertanyaan berdasarkan kondisi terbaru. Panduan percakapan akan disesuaikan dengan jawaban Anda." onClick={() => app.openSituation(m.id)} />
           <OptionCard icon={<Warning />} iconBg="var(--problem-tint)" title="Panduan jalur SP"
             text="Langkah SP1 sampai SP3, kalimat penyampaiannya, dan kapan melibatkan HRD." onClick={() => app.go('spGuide')} />
           {coach}
@@ -154,10 +154,10 @@ export function Escalate({ app }) {
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <h1 className="h1">Semangat {first} belum kembali. Pilih langkah berikutnya.</h1>
-            <p className="body muted" style={{ fontSize: '.9375rem' }}>Gali lebih dalam sebelum ia memutuskan sendiri. Orang yang perform jarang memberi tanda kedua.</p>
+            <p className="body muted" style={{ fontSize: '.9375rem' }}>Ajak ia berbicara lebih terbuka sebelum mengambil keputusan. Jangan menunggu sampai ia menyampaikan keinginannya untuk pergi.</p>
           </div>
           <OptionCard primary icon={<Doc />} iconBg="var(--primary-tint)" title="Percakapan lanjutan"
-            text="Jawab ulang 7 pertanyaan berdasarkan kondisi terbaru, lalu pakai naskah barunya." onClick={() => app.openSituation(m.id)} />
+            text="Jawab kembali tujuh pertanyaan berdasarkan kondisi terbaru, lalu gunakan panduan percakapan yang diperbarui." onClick={() => app.openSituation(m.id)} />
           {coach}
           <OutcomeRating m={m} c={c} outcome="not_yet" />
         </>

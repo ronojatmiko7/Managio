@@ -29,16 +29,16 @@ export function Paywall({ app }) {
       <button className="icon-btn" style={{ alignSelf: 'flex-end' }} aria-label="Tutup" onClick={() => app.go('team')}><Close /></button>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h1 className="h1">Sesi pertama Anda sudah selesai. Lanjutkan untuk anggota tim berikutnya.</h1>
-        <p className="body muted">Satu langganan membuka semua sesi, semua anggota tim, dan semua naskah.</p>
+        <p className="body muted">Dengan satu langganan, Anda bisa membuat sesi untuk seluruh anggota tim dan menggunakan semua naskah.</p>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {['Sesi dan anggota tim tanpa batas', 'Naskah untuk yang kinerjanya turun dan yang kinerjanya bagus', 'Rencana aksi, pengingat, dan panduan SP', 'Materi Belajar, segera hadir'].map((t) => (
+        {['Sesi dan anggota tim tanpa batas', 'Naskah untuk yang kinerjanya turun dan yang kinerjanya bagus', 'Rencana aksi, pengingat, dan panduan SP', 'Materi pembelajaran, segera hadir'].map((t) => (
           <div key={t} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: '.9375rem' }}><CheckCircle />{t}</div>
         ))}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Plan id="monthly" title="Bulanan" sub="Batalkan kapan saja" price="Rp49.000" per="per bulan" />
-        <Plan id="lifetime" title="Lifetime" sub="Sekali bayar, termasuk materi Belajar" price="Rp499.000" per="sekali" badge="Paling hemat" />
+        <Plan id="lifetime" title="Sekali bayar" sub="Bayar satu kali, termasuk materi Belajar" price="Rp499.000" per="sekali" badge="Paling hemat" />
       </div>
       <button className="btn" onClick={() => app.go('picker')}>Lanjut ke pembayaran</button>
       <p className="caption muted" style={{ margin: 0, textAlign: 'center' }}>Pembayaran aman lewat Scalev: QRIS, e-wallet, atau virtual account.</p>
@@ -54,7 +54,7 @@ export function Situation({ app }) {
       <BackButton onClick={() => app.go(m ? 'profile' : 'team')} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h1 className="h1">{m ? `Bagaimana kinerja ${m.name.split(' ')[0]} saat ini?` : 'Situasinya seperti apa?'}</h1>
-        <p className="body muted" style={{ fontSize: '.9375rem' }}>Pilih satu. Pertanyaan berikutnya menyesuaikan.</p>
+        <p className="body muted" style={{ fontSize: '.9375rem' }}>Pilih situasi yang paling sesuai. Pertanyaan berikutnya akan menyesuaikan pilihan Anda.</p>
       </div>
       <ActionCards app={{ ...app, startSession: app.pickSituation }} />
     </div>
@@ -68,11 +68,11 @@ export function Picker({ app }) {
     <div className="screen">
       <BackButton onClick={() => app.go('team')} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span className={`chip ${under ? 'problem' : 'good'}`} style={{ alignSelf: 'flex-start' }}>{under ? 'Kinerjanya turun' : 'Kinerjanya bagus'}</span>
+        <span className={`chip ${under ? 'problem' : 'good'}`} style={{ alignSelf: 'flex-start' }}>{under ? 'Kinerjanya menurun' : 'Kinerjanya bagus'}</span>
         <h1 className="h1">Untuk siapa sesi ini?</h1>
       </div>
       {app.myMembers.length === 0 && (
-        <p className="body muted" style={{ fontSize: '.9375rem' }}>Tim Anda masih kosong. Tambahkan anggota tim, lalu sesinya langsung dimulai.</p>
+        <p className="body muted" style={{ fontSize: '.9375rem' }}>Belum ada anggota tim. Tambahkan anggota tim terlebih dahulu untuk memulai sesi.</p>
       )}
       {app.myMembers.map((m) => (
         <button key={m.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', boxShadow: 'none', width: '100%' }}
@@ -113,7 +113,7 @@ export function Quiz({ app }) {
           <button key={label} className="answer" onClick={() => app.answer(i)}>{label}<Circle /></button>
         ))}
       </div>
-      <p className="caption muted" style={{ margin: 'auto 0 0', textAlign: 'center' }}>Ketuk satu jawaban. Pertanyaan berikutnya muncul otomatis.</p>
+      <p className="caption muted" style={{ margin: 'auto 0 0', textAlign: 'center' }}>Pilih satu jawaban. Pertanyaan berikutnya akan muncul secara otomatis.</p>
     </div>
   );
 }
@@ -148,7 +148,7 @@ export function Result({ app }) {
 
       <div className="result-grid">
         <div className="tint span-all" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 20, padding: 20, background: isUnder ? 'var(--primary-tint)' : 'var(--good-tint)' }}>
-          <span className="chip on-tint" style={{ alignSelf: 'flex-start', fontSize: '.8125rem', color: isUnder ? 'var(--primary-pressed)' : 'var(--good-text)' }}>{c.label}</span>
+          <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: '.8125rem', color: isUnder ? 'var(--primary-pressed)' : 'var(--good-text)' }}>{c.label}</span>
           <h1 className="h1" style={{ fontSize: '1.375rem', lineHeight: '1.8rem' }}>{c.title}</h1>
           <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu pakai mode bicara saat bertemu {first}.</p>
           <div className="row" style={{ maxWidth: 440, marginTop: 4 }}>
@@ -159,19 +159,19 @@ export function Result({ app }) {
 
         {!m.example && !wasAsked(`diag-${m.id}-${m.case.createdAt}`) && (
           <RatingCard className="span-all" askKey={`diag-${m.id}-${m.case.createdAt}`} kind="diagnosis"
-            question={`Seberapa tepat diagnosis ini menggambarkan ${first}?`}
+            question={`Seberapa sesuai gambaran situasi ini dengan kondisi ${first}?`}
             lowLabel="Tidak tepat" highLabel="Sangat tepat" meta={{ caseType: c.type, caseKey: c.key }} />
         )}
 
         {TESTING_MODE && (
-          <p className="caption muted span-all" style={{ margin: 0 }}>Mode beta: naskah ini masih draf template dan akan direview sebelum rilis. Bagian dalam [kurung siku] Anda isi sendiri saat bicara.</p>
+          <p className="caption muted span-all" style={{ margin: 0 }}>Mode beta: naskah ini masih dalam tahap penyempurnaan. Sebelum digunakan, sesuaikan bagian dalam [kurung siku] dengan situasi yang sebenarnya.</p>
         )}
 
         <section className="card pad r-diag" style={{ display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }} aria-labelledby="mean-title">
           <h2 id="mean-title" className="h2">Artinya</h2>
           <p className="body" style={{ fontSize: '.9375rem', lineHeight: 1.55 }}>{c.diagnosis}</p>
           <div className="chips">{c.chips.map((t) => <span key={t} className="chip neutral">{t}</span>)}</div>
-          <button className="link-btn" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? 'Sembunyikan dasar diagnosis' : 'Lihat dasar diagnosis'}</button>
+          <button className="link-btn" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? 'Sembunyikan dasar gambaran situasi' : 'Lihat dasar gambaran situasi'}</button>
           {why && (
             <div className="soft fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <dl className="snapshot">

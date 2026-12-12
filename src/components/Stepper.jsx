@@ -2,7 +2,7 @@
 import { Check } from './Icons.jsx';
 import { talked, doneCount, ACTION_STEPS } from '../engine.js';
 
-const STEPS = ['Diagnosis', 'Persiapan', 'Bicara', 'Tindak lanjut', 'Hasil'];
+const STEPS = ['Gambaran situasi', 'Persiapan', 'Bicara', 'Tindak lanjut', 'Hasil'];
 
 export function stageOf(kase, screen) {
   if (kase.closed) return 5;

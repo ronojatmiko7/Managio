@@ -36,7 +36,7 @@ export default function Landing() {
             <span className="founder" style={{ alignSelf: 'flex-start' }}>Program beta · gratis selamanya untuk beta tester</span>
             <h1 className="lp-title">{HEADLINE}</h1>
             <p style={{ margin: 0, fontSize: '1.0625rem', lineHeight: 1.55, color: 'var(--text-2)' }}>
-              Managio membantu Anda memperbaiki anak buah yang kinerjanya turun dan menjaga yang kinerjanya bagus tetap bertahan. Setiap sesi memberi diagnosis, naskah percakapan, dan rencana aksi dalam satu menit.
+              Managio membantu Anda mendampingi anggota tim yang kinerjanya menurun dan mempertahankan anggota tim yang perform. Dalam setiap sesi, Anda mendapat gambaran situasi, panduan percakapan, dan rencana tindak lanjut.
             </p>
             <a href="#kuis" className="btn fab" style={{ textDecoration: 'none', fontSize: '1.0625rem' }} onClick={toQuiz}>Cek tantangan Anda</a>
             <span className="caption muted lp-note" style={{ textAlign: 'center' }}>7 pertanyaan · tanpa daftar · hasil langsung tampil</span>
@@ -47,8 +47,8 @@ export default function Landing() {
               <div style={{ borderRadius: 32, background: 'var(--bg)', padding: '22px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span className="caption strong muted" style={{ textAlign: 'center' }}>Hasil untuk Dimas</span>
                 <div className="tint" style={{ padding: 14, borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="chip on-tint" style={{ alignSelf: 'flex-start', fontSize: 11 }}>Mampu, belum mau</span>
-                  <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 700 }}>Dimas mampu. Yang turun adalah kemauannya.</span>
+                  <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: 11 }}>Kemampuan terlihat, kemauan perlu digali</span>
+                  <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 700 }}>Dimas punya kemampuan. Mari gali apa yang sedang memengaruhi semangatnya.</span>
                 </div>
                 <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'none', borderRadius: 16 }}>
                   <span style={{ fontSize: 13, fontWeight: 700 }}>Naskah percakapan</span>
@@ -69,9 +69,9 @@ export default function Landing() {
           <h2 className="h1">Cara kerjanya</h2>
           <div className="lp-steps">
             {[
-              ['Pilih anggota tim dan situasinya', 'Kinerjanya sedang turun, atau kinerjanya bagus dan perlu dijaga. Keduanya punya cara penanganan sendiri.'],
-              ['Jawab 7 pertanyaan singkat', 'Cukup ketuk, kurang dari satu menit. Managio membaca kemampuan, kemauan, dan gaya kerjanya.'],
-              ['Bicara, lalu ikuti rencananya', 'Naskah percakapan siap dipakai, dan rencana aksi bertanggal membantu Anda menindaklanjutinya.'],
+              ['Pilih anggota tim dan situasinya', 'Kinerjanya sedang menurun, atau ia perform dan perlu terus didukung. Setiap situasi membutuhkan pendekatan yang sesuai.'],
+              ['Jawab 7 pertanyaan singkat', 'Pilih jawaban yang paling sesuai. Managio membantu Anda melihat kemampuan, motivasi, dan kemungkinan hambatan yang perlu dibahas.'],
+              ['Bicara, lalu ikuti rencananya', 'Panduan percakapan membantu Anda memulai pembahasan, sementara rencana bertanggal membantu Anda menindaklanjutinya.'],
             ].map(([t, d], i) => (
               <div key={t} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                 <span style={stepNum}>{i + 1}</span>
@@ -141,7 +141,7 @@ export default function Landing() {
               <div className="placeholder" style={{ width: 64, height: 64, fontSize: 10, padding: 6 }}>Foto<br />Rono</div>
               <span style={{ fontSize: '.9375rem', lineHeight: 1.45 }}>Rono Jatmiko, lulusan Psikologi UI, 16+ tahun sebagai konsultan manajemen dan trainer leadership, mantan Head of L&amp;D EY Indonesia.</span>
             </div>
-            <span className="small muted">Saran di aplikasi dibangun dari Skill/Will Matrix (Max Landsberg), model DISC (William Moulton Marston), dan Behavior Engineering Model (Thomas Gilbert).</span>
+            <span className="small muted">Panduan di aplikasi merujuk pada Skill/Will Matrix (Max Landsberg), model DISC (William Moulton Marston), dan Behavior Engineering Model (Thomas Gilbert). Hasilnya merupakan panduan awal untuk memahami situasi, sehingga tetap perlu Anda pastikan melalui percakapan langsung.</span>
           </section>
 
           <section className="tint" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: 16 }}>

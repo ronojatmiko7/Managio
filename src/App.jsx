@@ -105,7 +105,7 @@ export default function App() {
     markResolved: (id) => {
       updateMember(id, (m) => ({
         status: 'good',
-        label: m.case.type === 'under' ? 'Mampu dan mau' : m.label,
+        label: m.case.type === 'under' ? 'Kemampuan dan kemauannya sudah terlihat kembali' : m.label,
         case: { ...m.case, closed: true, outcome: 'improved', closedAt: new Date().toISOString() },
       }));
       go('done');

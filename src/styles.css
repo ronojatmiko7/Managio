@@ -110,7 +110,7 @@ a { color: var(--primary-pressed); }
 /* Buttons */
 .btn {
   min-height: 52px; border: none; border-radius: var(--radius-control); background: var(--primary); color: var(--on-primary);
-  font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; white-space: nowrap;
+  font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; text-align: center; line-height: 1.3;
   transition: background .15s ease-out, transform .15s ease-out;
 }
 .btn:active { background: var(--primary-pressed); transform: scale(.98); }
@@ -334,6 +334,7 @@ a { color: var(--primary-pressed); }
 .segmented button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 
 .chip.new { background: var(--surface-2); color: var(--text-secondary); }
+.chip.wrap { white-space: normal; border-radius: var(--radius-sm); line-height: 1.35; padding: 6px 11px; }
 .dot.new { background: var(--placeholder-line); }
 
 textarea.note { font: inherit; font-size: 1rem; line-height: 1.45; padding: 12px 14px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); color: var(--text); resize: vertical; font-weight: 400; }
