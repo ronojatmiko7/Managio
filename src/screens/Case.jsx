@@ -151,9 +151,9 @@ export function Result({ app }) {
         <div className="tint span-all" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 20, padding: 20, background: isUnder ? 'var(--primary-tint)' : 'var(--good-tint)' }}>
           <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: '.8125rem', color: isUnder ? 'var(--primary-pressed)' : 'var(--good-text)' }}>{c.label}</span>
           <h1 className="h1" style={{ fontSize: '1.375rem', lineHeight: '1.8rem' }}>{c.title}</h1>
-          <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu pakai mode bicara saat bertemu {first}.</p>
+          <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu buka Poin Kunci saat bertemu {first}.</p>
           <div className="row" style={{ maxWidth: 440, marginTop: 4 }}>
-            <button className="btn" onClick={app.startLive}><Play />Mode bicara</button>
+            <button className="btn" onClick={app.startLive}><Play />Poin Kunci</button>
             <button className="btn outline" onClick={app.saveCase}>Simpan rencana</button>
           </div>
         </div>
@@ -204,7 +204,7 @@ export function Result({ app }) {
               </div>
             </div>
           ))}
-          <button className="btn" style={{ marginTop: 4 }} onClick={app.startLive}><Play />Mulai mode bicara</button>
+          <button className="btn" style={{ marginTop: 4 }} onClick={app.startLive}><Play />Buka Poin Kunci</button>
         </Section>
 
         <Section className="r-plan" title="Rencana aksi" open={open.plan} onToggle={() => toggle('plan')}>
@@ -243,7 +243,7 @@ export function Live({ app }) {
   const prev = () => app.setCue(Math.max(0, app.cue - 1));
   const exit = () => {
     if (app.cue > 0 || note.trim()) {
-      if (!window.confirm('Keluar dari mode bicara? Catatan yang sudah Anda tulis tetap tersimpan.')) return;
+      if (!window.confirm('Tutup Poin Kunci? Catatan yang sudah Anda tulis tetap tersimpan.')) return;
     }
     saveNote(); app.go('result');
   };
@@ -266,12 +266,12 @@ export function Live({ app }) {
   return (
     <div className="live">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span className="small strong" style={{ color: 'var(--live-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}><span className="hide-sm">Mode bicara · </span>{first}</span>
+        <span className="small strong" style={{ color: 'var(--live-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}><span className="hide-sm">Poin Kunci · </span>{first}</span>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
           <button className="live-tool" aria-label={`Ukuran teks: ${SIZES[size].label}. Ketuk untuk mengubah.`} onClick={() => setSize((size + 1) % SIZES.length)}>Aa</button>
           {tool('script', 'Naskah')}
           {tool('note', 'Catat')}
-          <button className="icon-btn" aria-label="Keluar dari mode bicara" style={{ color: 'var(--live-text)' }} onClick={exit}><Close /></button>
+          <button className="icon-btn" aria-label="Tutup Poin Kunci" style={{ color: 'var(--live-text)' }} onClick={exit}><Close /></button>
         </div>
       </div>
 

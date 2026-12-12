@@ -60,7 +60,7 @@ export default function Landing() {
                     </div>
                   ))}
                 </div>
-                <span className="btn" style={{ minHeight: 40, fontSize: 13 }}>Mode bicara</span>
+                <span className="btn" style={{ minHeight: 40, fontSize: 13 }}>Poin Kunci</span>
               </div>
             </div>
           </section>

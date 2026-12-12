@@ -43,7 +43,7 @@ export const CHALLENGES = {
   talk: {
     title: 'Memulai percakapan sulit',
     body: 'Anda tahu ada yang perlu dibicarakan, namun menyiapkannya terasa berat sehingga percakapan itu terus tertunda.',
-    help: ['Naskah lengkap: pembuka, fakta, pertanyaan, dan penutup', 'Respons siap pakai saat ia menyangkal, marah, atau diam', 'Mode bicara: poin kunci tampil di layar selama percakapan'],
+    help: ['Naskah lengkap: pembuka, fakta, pertanyaan, dan penutup', 'Respons siap pakai saat ia menyangkal, marah, atau diam', 'Poin Kunci: hal terpenting tampil di layar selama percakapan'],
   },
   time: {
     title: 'Membagi pekerjaan ke tim',
