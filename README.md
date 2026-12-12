@@ -54,3 +54,7 @@ Tokens live in `:root` in `src/styles.css`, with a matching dark-mode block that
 - **Radius:** 999px for chips, status, avatars and round icon buttons. 12px buttons and inputs, 16px cards, 20px hero panels, 8px small icon tiles.
 - **Spacing:** 4px base. Card padding 20px.
 - **Rules:** one H1 per screen, no cards inside cards, lists of people sit in one grouped container, the Focus Rail appears only for a meaningful message, Live Mode stays dark.
+
+## Beta offer (fixed decision)
+
+Beta testers are Founding Members: every Managio feature, including future ones, **gratis selamanya**. Keep this wording consistent on the landing page, onboarding, sidebar and account screen. Copy rewrites must not change it to "selama program beta".
