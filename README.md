@@ -71,3 +71,9 @@ Beta testers are Founding Members: every Managio feature, including future ones,
 1. Authentication → SMTP Settings: connect your own email sender (e.g. Resend, Brevo). The built-in sender only delivers to your own Supabase team and 2 emails per hour.
 2. Authentication → URL Configuration: set Site URL to the live app URL and add it (plus `http://localhost:5173`) to Redirect URLs.
 3. Authentication → Email Templates → Magic Link: optional Indonesian wording.
+
+## Sign-in email template
+
+`docs/email/magic-link.html` is pasted into Supabase → Authentication → Email Templates → Magic Link (subject: "Tautan masuk ke akun Anda").
+The Supabase project is shared with LeaderLens, so the template has two branches: requests from Managio (matched on the redirect address) get the Managio email, everything else gets a neutral LeaderLens email.
+The Managio link points at the app itself (`/?token_hash=…&type=email`), and `completeEmailLinkFromUrl()` in `src/sync.js` verifies it. When the app moves to managio.performa.co.id, the address is already in the template's list.
