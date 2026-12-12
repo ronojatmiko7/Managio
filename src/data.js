@@ -57,13 +57,13 @@ export const EXAMPLE_MEMBERS = [
   },
   {
     id: 'ex-rizky', name: 'Rizky Hidayat', initials: 'RH', role: 'Admin Sales', example: true,
-    status: 'good', label: 'Perform, siap berkembang',
+    status: 'good', label: 'Kinerja baik dan siap berkembang',
     note: 'Pernah bilang ingin belajar analisis data penjualan.',
     case: { type: 'perform', answers: [1, 2, 1, 0, 0, 1, 1], createdAt: daysAgo(1), ticks: [false, false, false, false], closed: false },
   },
   {
     id: 'ex-ayu', name: 'Ayu Lestari', initials: 'AL', role: 'Sales Executive', example: true,
-    status: 'watch', label: 'Perform, ada risiko resign',
+    status: 'watch', label: 'Kinerja baik, tapi ada risiko resign',
     note: 'Target tercapai selama lima bulan berturut-turut. Belakangan ini, ia beberapa kali izin setengah hari.',
     case: { type: 'perform', answers: [0, 2, 3, 3, 3, 2, 3], createdAt: daysAgo(2), ticks: [false, false, false, false], closed: false },
   },

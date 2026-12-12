@@ -38,10 +38,10 @@ export function diagnose(type, a) {
     const recognize = a[2] >= 2;
     const key = retain ? 'retain' : burnout ? 'burnout' : recognize ? 'recognize' : 'grow';
     const meta = {
-      retain: { label: 'Perform, ada risiko resign', status: 'watch' },
-      burnout: { label: 'Perform, ada tanda kelelahan', status: 'watch' },
-      recognize: { label: 'Perform, perlu lebih banyak apresiasi', status: 'good' },
-      grow: { label: 'Perform, siap berkembang', status: 'good' },
+      retain: { label: 'Kinerja baik, tapi ada risiko resign', status: 'watch' },
+      burnout: { label: 'Kinerja baik, tapi ada tanda kelelahan', status: 'watch' },
+      recognize: { label: 'Kinerja baik, tapi perlu lebih banyak apresiasi', status: 'good' },
+      grow: { label: 'Kinerja baik dan siap berkembang', status: 'good' },
     }[key];
     const flags = [];
     if (key !== 'burnout' && burnout) flags.push('Beban kerja berat');
