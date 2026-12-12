@@ -6,7 +6,7 @@ import { TESTING_MODE } from '../config.js';
 import { Close, CheckCircle, Chevron, ChevronDown, Plus, Play, Circle } from '../components/Icons.jsx';
 import { BackButton, ActionCards } from './Team.jsx';
 import Stepper from '../components/Stepper.jsx';
-import StepDate from '../components/StepDate.jsx';
+import StepDate, { AddToCalendar } from '../components/StepDate.jsx';
 import RatingCard from '../components/Rating.jsx';
 import { wasAsked } from '../beta.js';
 
@@ -214,10 +214,11 @@ export function Result({ app }) {
                 <span className="caption strong muted">{['Percakapan', 'Langkah 2', 'Langkah 3', 'Tinjau hasil'][i]}</span>
                 <span style={{ fontSize: '.9375rem', lineHeight: 1.45 }}>{p.text}</span>
                 <StepDate value={p.iso} label={p.date ?? 'Tanggal'} onChange={(iso) => app.setStepDate(m.id, i, iso)} />
+                <AddToCalendar iso={p.iso} title={`Managio · ${['Percakapan', 'Langkah 2', 'Langkah 3', 'Tinjau hasil'][i]}: ${m.name}`} details={p.text} />
               </div>
             </div>
           ))}
-          <p className="caption muted" style={{ margin: '4px 0 0' }}>Pilih tanggal untuk setiap langkah sesuai jadwal Anda. Langkah yang belum dijadwalkan akan muncul di halaman Tim sebagai pengingat.</p>
+          <p className="caption muted" style={{ margin: '4px 0 0' }}>Pilih tanggal untuk setiap langkah sesuai jadwal Anda, lalu tambahkan ke kalender agar Anda mendapat pengingat. Langkah yang belum dijadwalkan akan muncul di halaman Tim sebagai pengingat.</p>
         </Section>
       </div>
     </div>

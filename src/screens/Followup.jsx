@@ -1,5 +1,5 @@
 import { buildCase, talked, doneCount, ACTION_STEPS } from '../engine.js';
-import StepDate from '../components/StepDate.jsx';
+import StepDate, { AddToCalendar } from '../components/StepDate.jsx';
 import { Check, Doc, Warning, Chat } from '../components/Icons.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { BackButton } from './Team.jsx';
@@ -54,7 +54,7 @@ export function Followup({ app }) {
       <BackButton onClick={() => app.go('team')} />
       <Stepper kase={m.case} screen="followup" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span className="chip brand" style={{ alignSelf: 'flex-start' }}>{c.label}</span>
+        <span className="chip brand wrap" style={{ alignSelf: 'flex-start' }}>{c.label}</span>
         <h1 className="h1">Rencana untuk {first}</h1>
         <p className="body muted" style={{ fontSize: '.9375rem' }}>{done} dari {ACTION_STEPS} langkah selesai. Centang langkah yang sudah Anda lakukan.</p>
       </div>
@@ -72,7 +72,12 @@ export function Followup({ app }) {
                   <span className="check-text" style={{ fontSize: '.9375rem', lineHeight: 1.4 }}>{p.text}</span>
                 </span>
               </button>
-              {!on && <div style={{ paddingLeft: 56 }}><StepDate value={p.iso} label={p.date ?? 'Tanggal'} onChange={(iso) => app.setStepDate(m.id, i, iso)} /></div>}
+              {!on && (
+                <div style={{ paddingLeft: 56, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <StepDate value={p.iso} label={p.date ?? 'Tanggal'} onChange={(iso) => app.setStepDate(m.id, i, iso)} />
+                  <AddToCalendar iso={p.iso} title={`Managio · ${['Percakapan', 'Langkah 2', 'Langkah 3'][i]}: ${m.name}`} details={p.text} />
+                </div>
+              )}
             </div>
           );
         })}
@@ -81,6 +86,7 @@ export function Followup({ app }) {
       <div className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Tinjau hasil{c.plan[3].date ? ` · ${c.plan[3].date}` : ''}</span>
         <StepDate value={c.plan[3].iso} label={c.plan[3].date ?? 'Tanggal tinjauan'} onChange={(iso) => app.setStepDate(m.id, 3, iso)} />
+        <AddToCalendar iso={c.plan[3].iso} title={`Managio · Tinjau hasil: ${m.name}`} details={`${c.followQ} ${c.followHint}`} />
         <span style={{ fontSize: '1.0625rem', fontWeight: 700 }}>{c.followQ}</span>
         <span className="small" style={{ color: 'var(--text-2)' }}>
           {canJudge
