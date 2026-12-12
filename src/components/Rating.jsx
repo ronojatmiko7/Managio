@@ -3,15 +3,15 @@ import { sendFeedback, markAsked } from '../beta.js';
 import { CheckCircle, Close } from './Icons.jsx';
 
 // One optional, skippable rating card. Scale 1–5 (stars) or 0–10 (NPS).
-export default function RatingCard({ askKey, kind, question, hint, scale = 5, meta = {}, lowLabel, highLabel, className = '' }) {
+export default function RatingCard({ askKey, kind, question, hint, scale = 5, meta = {}, lowLabel, highLabel, className = '', onDone }) {
   const [rating, setRating] = useState(null);
   const [comment, setComment] = useState('');
   const [state, setState] = useState('open'); // open | sent | hidden
   const nps = scale === 10;
   const values = nps ? [...Array(11).keys()] : [1, 2, 3, 4, 5];
 
-  const skip = () => { markAsked(askKey); setState('hidden'); };
-  const send = () => { markAsked(askKey); sendFeedback({ kind, rating, comment, ...meta }); setState('sent'); };
+  const skip = () => { markAsked(askKey); setState('hidden'); onDone?.(); };
+  const send = () => { markAsked(askKey); sendFeedback({ kind, rating, comment, ...meta }); setState('sent'); onDone?.(); };
 
   if (state === 'hidden') return null;
   if (state === 'sent') {

@@ -88,4 +88,10 @@ from managio_feedback f
 join managio_beta_testers t on t.tester_id = f.tester_id
 where f.testimonial_consent and f.comment is not null
 order by f.rating desc, f.created_at desc;
+## Pricing survey
+
+Founding Members see a one-time card right after their first outcome rating (testers who rated an outcome before this feature see it once on the dashboard). Two taps: who would pay (self / company / none) and which option feels reasonable (Rp29k, 49k or 99k per month; one-time Rp299k or 499k). Answers go to `managio_pricing_survey` (insert-only). Summary in the SQL editor:
+
+```sql
+select payer, price_option, count(*) from managio_pricing_survey group by 1, 2 order by 1, 3 desc;
 ```
