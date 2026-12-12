@@ -46,14 +46,14 @@ export function ActionCards({ app }) {
       <button className="action-card under" onClick={() => app.startSession('under')}>
         <span className="action-icon"><TrendDown /></span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="strong">Ada yang kinerjanya turun</span>
+          <span className="strong">Perbaiki kinerja</span>
           <span className="caption muted">Gambaran situasi, panduan percakapan, dan rencana tindak lanjut</span>
         </span>
       </button>
       <button className="action-card perform" onClick={() => app.startSession('perform')}>
         <span className="action-icon"><Star /></span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="strong">Ada yang kinerjanya bagus</span>
+          <span className="strong">Kembangkan potensi</span>
           <span className="caption muted">Jaga semangatnya dan siapkan langkah berikutnya</span>
         </span>
       </button>
