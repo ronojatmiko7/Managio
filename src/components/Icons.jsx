@@ -87,3 +87,11 @@ export const TrendDown = () => (
 export const Star = () => (
   <svg {...base}><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="var(--good-tint)" stroke="var(--good-text)" strokeWidth="1.6" strokeLinejoin="round" /></svg>
 );
+
+export const Lifebuoy = ({ size = 22 }) => (
+  <svg {...base} width={size} height={size}>
+    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="2" />
+    <circle cx="12" cy="12" r="3.8" stroke="currentColor" strokeWidth="2" />
+    <path d="M5.3 5.3l3.9 3.9M14.8 9.2l3.9-3.9M14.8 14.8l3.9 3.9M9.2 14.8l-3.9 3.9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);

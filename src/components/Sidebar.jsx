@@ -1,5 +1,5 @@
 import { getTester } from '../beta.js';
-import { Logo, Plus, TeamIcon, BookIcon, ChartIcon, Chat } from './Icons.jsx';
+import { Logo, Lifebuoy, TeamIcon, BookIcon, ChartIcon, Chat } from './Icons.jsx';
 
 // Desktop/tablet navigation (hidden under 768px, where the bottom nav takes over)
 const TEAM_SCREENS = ['team', 'rescue', 'rescueQuiz', 'profile', 'situation', 'picker', 'addMember', 'quiz', 'result', 'followup', 'done', 'escalate', 'spGuide', 'paywall'];
@@ -18,7 +18,7 @@ export default function Sidebar({ app }) {
         <Logo size={32} />
         <span style={{ fontSize: '1.125rem', fontWeight: 700 }}>Managio</span>
       </div>
-      <button className="btn" onClick={() => app.startRescue()}><Plus color="var(--on-primary)" />Mulai sesi</button>
+      <button className="btn sos" onClick={() => app.startRescue()}><Lifebuoy size={20} />Butuh naskah sekarang</button>
       <nav className="side-nav">
         <Item id="team" label="Tim" icon={<TeamIcon />} active={TEAM_SCREENS.includes(app.screen)} />
         <Item id="learn" label="Belajar" icon={<BookIcon />} active={app.screen === 'learn'} soon />

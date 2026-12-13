@@ -10,7 +10,7 @@ import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
 import { Rescue, RescueQuiz } from './screens/Rescue.jsx';
-import { RESCUE_QUESTIONS, newRescueMember, updateRescue as applyRescue } from './rescue.js';
+import { RESCUE_QUESTIONS, SITUATIONS, LP_SITUATION_KEY, newRescueMember, updateRescue as applyRescue } from './rescue.js';
 import { getTester, saveTester, clearTester, flushQueue, track, firstTime } from './beta.js';
 import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
@@ -67,6 +67,17 @@ export default function App() {
   const latest = useRef({ myMembers: [], register: 'formal' });
   latest.current = { myMembers, register };
 
+  // A situation chosen on the landing page skips the first question after signup
+  useEffect(() => {
+    let id = null;
+    try {
+      if (!getTester()) return;
+      id = localStorage.getItem(LP_SITUATION_KEY);
+      if (id) localStorage.removeItem(LP_SITUATION_KEY);
+    } catch { /* storage optional */ }
+    if (id && SITUATIONS.some((x) => x.id === id) && window.location.hash !== '#/landing') app.pickRescue(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const onHash = () => setView(window.location.hash === '#/landing' ? 'landing' : 'app');
     window.addEventListener('hashchange', onHash);

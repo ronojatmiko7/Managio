@@ -12,7 +12,7 @@ npm run dev
 Then open http://localhost:5173 (it opens automatically).
 
 - `http://localhost:5173/#/` — the app (Masuk → Gaya komunikasi → Tim → …)
-- `http://localhost:5173/#/landing` — the landing page with the free quiz
+- `http://localhost:5173/#/landing` — the landing page: pick a situation, see an example opening line, then sign up. The chosen situation is kept in `managio.lpSituation.v1`, so after signup the app opens on question 2 of 5
 
 On a laptop, the buttons at the bottom right switch between the two. The app follows your system light/dark setting.
 

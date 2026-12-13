@@ -9,6 +9,9 @@ export const firstName = (m) => (isUnnamed(m) ? 'anggota tim' : (m?.name ?? '').
 
 // problem = index into engine.js PROBLEM; phrase and short override the wording in scripts and chips.
 // tip = extra guidance that the generic scripts do not cover (DRAFT, to be reviewed by Rono).
+// Situation picked on the landing page; the app opens straight on the next question after signup
+export const LP_SITUATION_KEY = 'managio.lpSituation.v1';
+
 export const SITUATIONS = [
   { id: 'late', label: 'Sering terlambat atau kurang disiplin', problem: 1, phrase: 'kedisiplinan, terutama soal jam kerja dan kehadiran', short: 'disiplin' },
   { id: 'below', label: 'Hasil kerjanya di bawah standar', problem: 3, phrase: 'kualitas hasil kerja', short: 'kualitas kerja' },
