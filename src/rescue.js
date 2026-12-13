@@ -5,6 +5,12 @@
 export const UNNAMED = 'Anggota tim';
 export const isUnnamed = (m) => Boolean(m?.rescue?.unnamed);
 // First name for display; a team member without a name is simply "anggota tim"
+// Name shown in lists: an unnamed member is told apart by the situation it was created for
+export const displayName = (m) => {
+  if (!isUnnamed(m)) return m?.name ?? '';
+  const sit = SITUATIONS.find((x) => x.id === m?.rescue?.situation);
+  return sit ? `Anggota tim · ${sit.short}` : UNNAMED;
+};
 export const firstName = (m) => (isUnnamed(m) ? 'anggota tim' : (m?.name ?? '').split(' ')[0]);
 
 // problem = index into engine.js PROBLEM; phrase and short override the wording in scripts and chips.

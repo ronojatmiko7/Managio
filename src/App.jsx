@@ -10,7 +10,7 @@ import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
 import { Rescue, RescueQuiz } from './screens/Rescue.jsx';
-import { RESCUE_QUESTIONS, SITUATIONS, LP_SITUATION_KEY, newRescueMember, updateRescue as applyRescue } from './rescue.js';
+import { RESCUE_QUESTIONS, SITUATIONS, UNNAMED, LP_SITUATION_KEY, newRescueMember, updateRescue as applyRescue } from './rescue.js';
 import { getTester, saveTester, clearTester, flushQueue, track, firstTime } from './beta.js';
 import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
@@ -240,7 +240,7 @@ export default function App() {
     },
     updateRescue: (patch) => updateMember(memberId, (m) => applyRescue(m, patch, diagnose)),
     renameRescue: (name) => {
-      if (!name.trim()) return;
+      if (!name.trim()) { updateMember(memberId, (m) => ({ name: UNNAMED, initials: '?', rescue: { ...m.rescue, unnamed: true } })); return; }
       updateMember(memberId, (m) => ({ name: name.trim(), initials: initials(name), rescue: { ...m.rescue, unnamed: false } }));
     },
     trackFit: (result) => {

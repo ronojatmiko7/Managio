@@ -118,7 +118,6 @@ export function FitCheck({ app, className = '' }) {
   const r = m.rescue;
   const [phase, setPhase] = useState(r.fit === 'yes' ? 'yes' : 'ask'); // ask | edit | extra | recheck | human | yes
   const [asking, setAsking] = useState(null);
-  const [name, setName] = useState('');
 
   const settle = (result) => { app.trackFit(result); app.updateRescue({ fit: 'yes' }); setPhase('yes'); };
   const nextRound = () => {
@@ -126,7 +125,6 @@ export function FitCheck({ app, className = '' }) {
     if (k) { setAsking(k); setPhase('extra'); } else { app.trackFit('buntu'); setPhase('human'); }
   };
   const change = (patch) => { app.updateRescue(patch); };
-  const commit = (fn) => { app.renameRescue(name); fn(); };
 
   const card = (children) => (
     <section className={`card pad ${className}`} style={{ display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }} aria-labelledby="fit-title">{children}</section>
@@ -137,15 +135,9 @@ export function FitCheck({ app, className = '' }) {
       <>
         <h2 id="fit-title" className="h2">Siap dijalankan.</h2>
         <p className="body" style={{ margin: 0, fontSize: '.9375rem', color: 'var(--text-2)' }}>Simpan rencananya, lalu buka Poin Kunci saat Anda bertemu dengannya.</p>
-        {r.unnamed && (
-          <label className="field" style={{ gap: 6 }}>
-            <span className="caption strong muted">Nama anggota tim (opsional, agar rencana ini muncul di halaman Tim)</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Budi" />
-          </label>
-        )}
         <div className="row">
-          <button className="btn" onClick={() => commit(app.startLive)}>Buka Poin Kunci</button>
-          <button className="btn outline" onClick={() => commit(app.saveCase)}>Simpan rencana</button>
+          <button className="btn" onClick={app.startLive}>Buka Poin Kunci</button>
+          <button className="btn outline" onClick={app.saveCase}>Simpan rencana</button>
         </div>
       </>,
     );
@@ -233,5 +225,17 @@ export function FitCheck({ app, className = '' }) {
       <a className="btn" style={{ textDecoration: 'none' }} href={waLink(`Halo Pak Rono, saya pakai Managio dan naskahnya belum cocok untuk situasi ini:\n\n${rescueSummary(r)}`)} target="_blank" rel="noreferrer" onClick={() => app.trackFit('minta_bantuan')}>Kirim ringkasan lewat WhatsApp</a>
       <button className="btn ghost" onClick={() => settle('ya_apa_adanya')}>Saya pakai naskah ini dulu</button>
     </>,
+  );
+}
+
+// Optional name: it goes straight into the script ("[nama]" becomes the first name) and the team list
+export function NameField({ app, member }) {
+  const [val, setVal] = useState(member.rescue?.unnamed ? '' : member.name);
+  const change = (v) => { setVal(v); app.renameRescue(v); };
+  return (
+    <label className="field" style={{ gap: 6 }}>
+      <span className="caption strong muted">Nama anggota tim (opsional). Namanya langsung masuk ke naskah.</span>
+      <input value={val} onChange={(e) => change(e.target.value)} placeholder="Contoh: Budi" autoComplete="off" />
+    </label>
   );
 }

@@ -6,7 +6,8 @@ import { getTester, saveTester, wasAsked, npsDue, outcomeRated, PRICING_KEY } fr
 import PricingCard from '../components/PricingCard.jsx';
 import RatingCard from '../components/Rating.jsx';
 import { linkWasSent } from '../sync.js';
-import { firstName } from '../rescue.js';
+import { firstName, displayName, isUnnamed } from '../rescue.js';
+import { NameField } from './Rescue.jsx';
 import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star, Close, Lifebuoy } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
@@ -165,7 +166,7 @@ export function Team({ app }) {
             <button key={m.id} className="next-row" onClick={() => app.openFollowup(m.id)}>
               <span className="avatar" style={{ width: 36, height: 36, fontSize: '.8125rem' }}>{m.initials}</span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
-                <span className="small strong">{firstName(m)}</span>
+                <span className="small strong">{displayName(m)}</span>
                 <span className="caption" style={{ color: 'var(--text-2)' }}>{step.text}</span>
               </span>
               <span className={`chip ${when.cls}`}>{when.tag}</span>
@@ -188,8 +189,8 @@ export function Team({ app }) {
                 <span className="member-top">
                   <span className="avatar" style={{ width: 44, height: 44, fontSize: '.9375rem' }}>{m.initials}</span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
-                    <span className="strong">{m.name}</span>
-                    <span className="caption muted">{m.role ? `Anggota tim · ${m.role}` : 'Anggota tim'}</span>
+                    <span className="strong">{displayName(m)}</span>
+                    <span className="caption muted">{isUnnamed(m) ? 'Belum diberi nama' : m.role ? `Anggota tim · ${m.role}` : 'Anggota tim'}</span>
                   </span>
                   <StatusChip status={m.status} />
                 </span>
@@ -334,10 +335,11 @@ export function Profile({ app }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="avatar" style={{ width: 60, height: 60, fontSize: '1.25rem' }}>{m.initials}</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <h1 className="h1">{m.name}</h1>
-              <span className="small muted">{m.role}</span>
+              <h1 className="h1">{displayName(m)}</h1>
+              <span className="small muted">{isUnnamed(m) ? 'Belum diberi nama' : m.role}</span>
             </div>
           </div>
+          {m.rescue && <NameField app={app} member={m} />}
           <div className="chips">
             <StatusChip status={m.status} />
             {m.case && <span className="chip brand wrap">{m.label}</span>}
