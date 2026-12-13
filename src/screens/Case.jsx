@@ -10,7 +10,7 @@ import StepDate, { AddToCalendar } from '../components/StepDate.jsx';
 import RatingCard from '../components/Rating.jsx';
 import { wasAsked } from '../beta.js';
 import { firstName, rescueNotes } from '../rescue.js';
-import { FitCheck, RescueNotes } from './Rescue.jsx';
+import { FitCheck, RescueNotes, NameField } from './Rescue.jsx';
 
 export function Paywall({ app }) {
   const Plan = ({ id, title, sub, price, per, badge }) => (
@@ -154,6 +154,7 @@ export function Result({ app }) {
           <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: '.8125rem', color: isUnder ? 'var(--primary-pressed)' : 'var(--good-text)' }}>{c.label}</span>
           <h1 className="h1" style={{ fontSize: '1.375rem', lineHeight: '1.8rem' }}>{c.title}</h1>
           <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu buka Poin Kunci saat bertemu {first}.</p>
+          {m.rescue && <div style={{ maxWidth: 440 }}><NameField app={app} member={m} /></div>}
           <div className="row" style={{ maxWidth: 440, marginTop: 4 }}>
             <button className="btn" onClick={app.startLive}><Play />Poin Kunci</button>
             <button className="btn outline" onClick={app.saveCase}>Simpan rencana</button>
