@@ -4,7 +4,7 @@
 export const STATUS = {
   good: 'Sesuai harapan',
   watch: 'Perlu dipantau',
-  problem: 'Kinerja turun',
+  problem: 'Perlu ditangani',
   new: 'Belum ada sesi',
 };
 

@@ -5,10 +5,9 @@ import { TESTING_MODE } from '../config.js';
 import { getTester, saveTester, wasAsked, npsDue, outcomeRated, PRICING_KEY } from '../beta.js';
 import PricingCard from '../components/PricingCard.jsx';
 import RatingCard from '../components/Rating.jsx';
-import FocusRail from '../components/FocusRail.jsx';
 import { linkWasSent } from '../sync.js';
 import { firstName } from '../rescue.js';
-import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star, Close } from '../components/Icons.jsx';
+import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star, Close, Lifebuoy } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
   return <span className={`chip ${status}`}><span className={`dot ${status}`} />{STATUS[status]}</span>;
@@ -91,9 +90,15 @@ export function Team({ app }) {
         </div>
       </div>
 
-      <FocusRail eyebrow="Fokus manajemen" title="Tim yang baik dimulai dari perhatian yang tepat.">
-        Satu langkah kecil yang dilakukan dengan konsisten.
-      </FocusRail>
+      <section className="sos-panel" aria-labelledby="sos-title">
+        <div className="sos-head">
+          <span className="sos-ico"><Lifebuoy size={24} /></span>
+          <h2 id="sos-title" className="h2" style={{ color: '#fff' }}>Ada anggota tim yang sedang bermasalah?</h2>
+        </div>
+        <p>{list.length === 0 ? 'Jawab lima pertanyaan singkat dan Anda mendapat naskah percakapan yang siap dipakai. Anda tidak perlu mengisi data siapa pun lebih dulu.' : 'Jawab lima pertanyaan singkat dan dapatkan naskah percakapan yang siap dipakai.'}</p>
+        <button className="btn sos pulse" onClick={app.startRescue}><Lifebuoy size={20} />Butuh naskah sekarang</button>
+      </section>
+      <button className="sos-link" onClick={() => app.startSession('perform')}>Kembangkan potensi anggota tim yang kinerjanya sudah baik</button>
 
       {mine && !app.session && getTester()?.email && <SyncBanner app={app} />}
       {mine && outcomeRated() && !wasAsked(PRICING_KEY) && <PricingCard />}
@@ -128,9 +133,6 @@ export function Team({ app }) {
           question="Seberapa besar kemungkinan Anda merekomendasikan Managio ke sesama manajer?"
           hint="Pertanyaan mingguan untuk beta tester." />
       )}
-
-      <h2 className="h2">Apa yang ingin Anda lakukan hari ini?</h2>
-      <ActionCards app={{ ...app, startSession: (t) => (t === 'under' ? app.startRescue() : app.startSession(t)) }} />
 
       <div className="segmented" role="tablist" aria-label="Pilih tim">
         <button role="tab" aria-selected={mine} className={mine ? 'on' : ''} onClick={() => app.setMode('mine')}>
@@ -174,9 +176,6 @@ export function Team({ app }) {
 
       {list.length === 0 ? (
         <div className="card pad" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14, padding: 28, boxShadow: 'none' }}>
-          <h2 className="h2">Ada anggota tim yang sedang bermasalah?</h2>
-          <p className="small muted" style={{ margin: 0, maxWidth: 380 }}>Jawab lima pertanyaan singkat dan Anda mendapat naskah percakapan yang siap dipakai. Anda tidak perlu mengisi data siapa pun lebih dulu.</p>
-          <button className="btn" onClick={app.startRescue}>Mulai dari masalahnya</button>
           <button className="btn ghost" onClick={() => app.openAdd(false)}><Plus color="var(--primary-pressed)" />Tambah anggota tim dulu</button>
           <button className="btn ghost" onClick={() => app.setMode('example')}>Lihat tim contoh dulu</button>
         </div>

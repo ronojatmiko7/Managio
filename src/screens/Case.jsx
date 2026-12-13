@@ -170,6 +170,20 @@ export function Result({ app }) {
           <p className="caption muted span-all" style={{ margin: 0 }}>Mode beta: naskah ini masih dalam tahap penyempurnaan. Sebelum digunakan, sesuaikan bagian dalam [kurung siku] dengan situasi yang sebenarnya.</p>
         )}
 
+        <Section className="r-script" title="Naskah percakapan" open={open.script} onToggle={() => toggle('script')}>
+          <div className="soft small" style={{ color: 'var(--text-2)' }}>{c.styleNote}</div>
+          {c.script.map((s, i) => (
+            <div key={s.title} style={{ display: 'flex', gap: 12 }}>
+              <span className="step-num">{i + 1}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>{s.title}</span>
+                <span style={{ fontSize: '.9375rem', lineHeight: 1.5 }}>{s.text}</span>
+              </div>
+            </div>
+          ))}
+          <button className="btn" style={{ marginTop: 4 }} onClick={app.startLive}><Play />Buka Poin Kunci</button>
+        </Section>
+
         <section className="card pad r-diag" style={{ display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }} aria-labelledby="mean-title">
           <h2 id="mean-title" className="h2">Artinya</h2>
           <p className="body" style={{ fontSize: '.9375rem', lineHeight: 1.55 }}>{c.diagnosis}</p>
@@ -194,20 +208,6 @@ export function Result({ app }) {
             </div>
           ))}
         </section>
-
-        <Section className="r-script" title="Naskah percakapan" open={open.script} onToggle={() => toggle('script')}>
-          <div className="soft small" style={{ color: 'var(--text-2)' }}>{c.styleNote}</div>
-          {c.script.map((s, i) => (
-            <div key={s.title} style={{ display: 'flex', gap: 12 }}>
-              <span className="step-num">{i + 1}</span>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>{s.title}</span>
-                <span style={{ fontSize: '.9375rem', lineHeight: 1.5 }}>{s.text}</span>
-              </div>
-            </div>
-          ))}
-          <button className="btn" style={{ marginTop: 4 }} onClick={app.startLive}><Play />Buka Poin Kunci</button>
-        </Section>
 
         {m.rescue && <RescueNotes className="r-add" notes={rescueNotes(m.rescue)} />}
         {m.rescue && <FitCheck app={app} className="r-fit span-all" />}
