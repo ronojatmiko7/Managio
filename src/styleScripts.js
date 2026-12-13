@@ -111,7 +111,7 @@ export const STYLE_SCRIPTS = {
     open: [
       '“{name}, saya ingin meluangkan 20 menit untuk membicarakan rencana {you} ke depan. Saya akan terus terang, karena kontribusi {you} penting bagi tim ini.”',
       '“{name}, saya ingin meluangkan 20 menit khusus untuk berbincang tentang {you}, termasuk pengalaman {you} di tim ini dan apa yang {you} harapkan ke depan.”',
-      '“{name}, saya ingin meluangkan 20 menit untuk berbincang santai tentang pengalaman {you} di sini. Tidak ada masalah yang ingin saya bahas, saya hanya ingin tahu kabar dan rencana {you}.”',
+      '“{name}, saya ingin meluangkan 20 menit untuk berbincang santai tentang pengalaman {you} di sini. Percakapan ini santai dan tidak menyangkut masalah apa pun. Saya ingin tahu kabar dan rencana {you}.”',
       '“{name}, saya ingin meluangkan 20 menit untuk membahas perkembangan karier {you} secara terbuka. Saya ingin memahami apa yang sudah berjalan baik dan apa yang perlu diperbaiki dari sisi pekerjaan {you}.”',
     ],
     appreciation: [

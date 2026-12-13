@@ -91,7 +91,7 @@ const UNDER = {
       ['Pembuka', '“{name}, saya melihat {you} sudah berusaha. Sekarang mari kita cari tahu bagian mana yang masih sulit, lalu kita latih cara mengerjakannya satu per satu.”'],
       ['Fakta', '“{facts}”'],
       ['Pertanyaan', '“Bagian mana yang paling sulit saat {you} mengerjakan tugas ini?” Setelah mendengar jawabannya, tanyakan, “Apakah akan membantu jika saya menunjukkan contoh cara mengerjakannya?”'],
-      ['Jika ia merasa disalahkan', '“Saya menghargai usaha yang sudah {you} lakukan. Pembicaraan ini bukan untuk mengabaikan usaha tersebut, melainkan untuk menemukan cara kerja yang lebih tepat dan mudah diterapkan.”'],
+      ['Jika ia merasa disalahkan', '“Saya menghargai usaha yang sudah {you} lakukan. Pembicaraan ini untuk menemukan cara kerja yang lebih tepat dan mudah diterapkan, supaya usaha {you} membuahkan hasil yang lebih baik.”'],
       ['Kesepakatan', '“Minggu ini, mari kita fokus berlatih satu langkah terlebih dahulu: [sebutkan langkahnya]. Saya akan melihat perkembangan {you} pada [hari].”'],
       ['Penutup', '“Fokus pada satu langkah itu dulu. Kalau macet, langsung hubungi saya supaya kita cepat menyelesaikannya.”'],
     ],
