@@ -48,7 +48,7 @@ export default function Landing() {
               <div style={{ borderRadius: 32, background: 'var(--bg)', padding: '22px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span className="caption strong muted" style={{ textAlign: 'center' }}>Hasil untuk Dimas</span>
                 <div className="tint" style={{ padding: 14, borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: 11 }}>Kemampuan terlihat, kemauan perlu digali</span>
+                  <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: 11 }}>Mampu bekerja, tetapi motivasinya perlu dibangun</span>
                   <span style={{ fontSize: 15, lineHeight: '20px', fontWeight: 700 }}>Dimas punya kemampuan. Mari gali apa yang sedang memengaruhi semangatnya.</span>
                 </div>
                 <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'none', borderRadius: 16 }}>

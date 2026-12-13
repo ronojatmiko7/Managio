@@ -44,14 +44,14 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString();
 export const EXAMPLE_MEMBERS = [
   {
     id: 'ex-dimas', name: 'Dimas Pratama', initials: 'DP', role: 'Sales Executive', example: true,
-    status: 'problem', label: 'Kemampuan terlihat, kemauan perlu digali',
+    status: 'problem', label: 'Mampu bekerja, tetapi motivasinya perlu dibangun',
     facts: 'Dua bulan terakhir pencapaian {you} 62% dan 58%. Sebelumnya konsisten di atas 100%.',
     note: 'Sejak pindah area pada November, Dimas selalu pulang tepat waktu. Tanyakan apakah ada perubahan pada rute atau beban kerjanya.',
     case: { type: 'under', answers: [0, 0, 0, 0, 2, 2, 0], createdAt: daysAgo(3), ticks: [true, false, false, false], closed: false },
   },
   {
     id: 'ex-sari', name: 'Sari Wulandari', initials: 'SW', role: 'Sales Executive', example: true,
-    status: 'problem', label: 'Ada kemauan, tetapi masih perlu menguasai caranya',
+    status: 'problem', label: 'Termotivasi bekerja, tetapi keterampilannya perlu dikembangkan',
     note: 'Baru tiga bulan pindah dari tim administrasi dan masih aktif bertanya.',
     case: { type: 'under', answers: [3, 2, 1, 1, 0, 0, 2], createdAt: daysAgo(8), ticks: [true, true, false, false], closed: false },
   },

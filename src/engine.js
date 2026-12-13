@@ -3,10 +3,10 @@
 import { STYLE_SCRIPTS, FACTS_STYLE, FACTS_CUE_STYLE, APPRECIATION_CUE_STYLE } from './styleScripts.js';
 
 const STYLES = [
-  { name: 'cepat dan tegas', tip: 'buat percakapannya singkat dan langsung ke inti' },
-  { name: 'ramah dan ekspresif', tip: 'buka dengan hubungan baik, lalu masuk ke fakta tanpa bertele-tele' },
-  { name: 'tenang dan stabil', tip: 'sampaikan dengan tenang, beri ia waktu berpikir, dan hindari kejutan' },
-  { name: 'teliti dan hati-hati', tip: 'siapkan data yang rinci dan standar tertulis, karena ia akan menanyakannya' },
+  { name: 'singkat dan tegas', tip: 'sampaikan inti pembicaraan tanpa berputar-putar' },
+  { name: 'ramah dan ekspresif', tip: 'awali dengan percakapan ringan dan tanyakan kabarnya selama 3–5 menit sebelum membahas pekerjaan' },
+  { name: 'tenang dan stabil', tip: 'bicaralah dengan tenang, beri waktu untuk berpikir, dan jangan menyampaikan masalah secara tiba-tiba' },
+  { name: 'teliti dan terstruktur', tip: 'siapkan data, contoh, dan standar tertulis yang relevan' },
 ];
 
 const PROBLEM = ['pencapaian target', 'kedisiplinan, terutama soal jam kerja dan kehadiran', 'sikap dan semangat kerja', 'kualitas hasil kerja'];
@@ -58,7 +58,7 @@ export function diagnose(type, a) {
   const environment = a[3] >= 2;
   const unclear = a[2] === 3; // the standard was never discussed: explain it before judging willingness or skill
   const key = unclear ? 'unclear' : skill && will ? 'blocked' : skill ? 'unwilling' : will ? 'untrained' : 'both';
-  const label = { unclear: 'Standar kerja belum pernah dijelaskan dengan jelas', blocked: 'Kemampuan dan kemauan ada, tetapi mungkin ada hambatan', unwilling: 'Kemampuan terlihat, kemauan perlu digali', untrained: 'Ada kemauan, tetapi masih perlu menguasai caranya', both: 'Kemampuan dan motivasi perlu dipahami lebih lanjut' }[key];
+  const label = { unclear: 'Belum memahami standar dan target pekerjaannya', blocked: 'Mampu dan termotivasi, tetapi terkendala situasi kerja', unwilling: 'Mampu bekerja, tetapi motivasinya perlu dibangun', untrained: 'Termotivasi bekerja, tetapi keterampilannya perlu dikembangkan', both: 'Membutuhkan arahan dan pendampingan lebih intensif' }[key];
   const flags = [];
   if (clarity) flags.push('Standar belum jelas');
   if (environment) flags.push('Dukungan kurang');
@@ -70,81 +70,81 @@ const UNDER = {
   unwilling: {
     avoid: ["Mengulang teguran tanpa menanyakan penyebabnya.", "Mengambil alih pekerjaannya.", "Menunda percakapan sampai kesabaran Anda habis."],
     title: '{name} punya kemampuan. Mari gali apa yang sedang memengaruhi semangatnya.',
-    diagnosis: '{name} pernah menunjukkan bahwa ia mampu menangani {problem}. Namun, hasilnya belakangan ini belum sesuai harapan. Sebelum menyimpulkan penyebabnya, cari tahu apa yang berubah dan apa yang sedang ia hadapi. Setelah itu, sepakati satu langkah perbaikan yang jelas dan waktu untuk meninjau hasilnya.',
+    diagnosis: '{name} pernah menunjukkan bahwa ia mampu menangani {problem} dengan baik. Namun, hasil kerjanya belakangan ini belum sesuai harapan. Jangan langsung menyimpulkan bahwa ia tidak lagi peduli atau tidak mau berusaha. Cari tahu apa yang berubah, apa yang sedang ia hadapi, dan apa yang memengaruhi pekerjaannya. Setelah itu, sepakati satu tindakan perbaikan dan waktu untuk mengevaluasi hasilnya.',
     script: [
-      ['Pembuka', '“{name}, apakah ada waktu sekitar 15 menit? Saya ingin membahas {problem}. Saya tahu {you} pernah menangani hal ini dengan baik, jadi saya ingin memahami apa yang berubah belakangan ini.”'],
+      ['Pembuka', '“{name}, saya ingin membahas {problem} selama sekitar 15 menit. Saya tahu {you} punya kemampuan untuk menanganinya. Karena itu, saya ingin memahami apa yang sedang terjadi dan menentukan langkah perbaikannya.”'],
       ['Fakta', '“{facts}”'],
-      ['Pertanyaan', '“Apa yang berubah belakangan ini?” Setelah ia menjawab, lanjutkan dengan, “Apa yang paling memengaruhi pekerjaan akhir-akhir ini?”'],
-      ['Jika ia tidak sependapat', '“Saya memahami bahwa kita mungkin melihat situasi ini secara berbeda. Boleh kita lihat datanya bersama? Saya juga ingin memahami sudut pandang yang berbeda.”'],
-      ['Kesepakatan', '“Menurut {you}, apa satu langkah realistis yang bisa dilakukan minggu ini? Mari kita sepakati kapan kita akan meninjau perkembangannya.”'],
-      ['Penutup', '“Saya percaya {you} bisa memperbaiki hasilnya. Saya akan membantu jika ada hambatan yang perlu kita atasi bersama. Kita bertemu lagi pada [tanggal] untuk melihat perkembangannya.”'],
+      ['Pertanyaan', '“Menurut {you}, apa yang berubah belakangan ini?” Dengarkan jawabannya, lalu lanjutkan dengan, “Hal apa yang paling memengaruhi pekerjaan {you} saat ini?”'],
+      ['Jika ia tidak sependapat', '“Bisa jadi kita melihat situasi ini dari sudut pandang yang berbeda. Mari kita periksa datanya bersama. Saya juga ingin memahami alasan {you} melihatnya seperti itu.”'],
+      ['Kesepakatan', '“Menurut {you}, satu langkah apa yang paling realistis untuk dilakukan minggu ini? Mari kita sepakati juga kapan kita akan meninjau perkembangannya.”'],
+      ['Penutup', '“Jadi kita sepakat pada langkah tadi. Saya percaya {you} bisa memperbaiki hasilnya, dan kita cek bersama pada [tanggal].”'],
     ],
-    facts: 'Dalam dua minggu terakhir saya melihat [sebut 2–3 kejadian dengan tanggalnya]. Sebelumnya {you} bisa melakukannya dengan baik.',
-    plan: ['Bicara 15 menit memakai naskah ini.', 'Cek singkat 5 menit soal komitmennya.', 'Tinjau hasil minggu pertama bersama.', 'Putuskan: sudah membaik, atau masuk langkah berikutnya.'],
+    facts: 'Dalam dua minggu terakhir, saya mencatat beberapa hal berikut: [sebutkan 2–3 kejadian beserta tanggalnya]. Padahal, sebelumnya {you} mampu mencapai hasil yang kita harapkan.',
+    plan: ['Lakukan percakapan sekitar 15 menit dengan panduan ini.', 'Lakukan pengecekan singkat selama 5 menit untuk melihat kemajuan dan komitmennya.', 'Tinjau hasil pada minggu pertama bersama-sama.', 'Evaluasi apakah hasilnya sudah membaik atau perlu dilanjutkan ke tahap berikutnya.'],
     cues: [['Buka', 'Ajak meluangkan waktu sekitar 15 menit agar Anda bisa membahas perubahan yang terjadi dengan tenang.'], ['Fakta', 'Sampaikan fakta dan contoh kejadian yang relevan, lalu jelaskan dampaknya terhadap hasil kerja. {factsCue}'], ['Tanya', 'Tanyakan, “Apa yang berubah belakangan ini?” lalu dengarkan jawabannya sampai selesai.'], ['Dengarkan', 'Beri ia waktu untuk menjelaskan. Dengarkan sampai selesai sebelum menanggapi.'], ['Sepakati', 'Tutup percakapan dengan satu langkah yang akan dilakukan minggu ini dan tanggal untuk meninjau hasilnya bersama.']],
   },
   untrained: {
     avoid: ["Menegur keras atau membandingkannya dengan rekan lain.", "Melepasnya sendirian tanpa contoh.", "Memberi terlalu banyak instruksi sekaligus."],
     title: '{name} sudah berusaha. Mari bantu ia menemukan cara kerja yang tepat.',
-    diagnosis: '{name} tampak memiliki kemauan, tetapi mungkin masih membutuhkan arahan untuk menangani {problem}. Cari tahu bagian mana yang belum dikuasai. Setelah itu, jelaskan langkahnya, berikan contoh, dan dampingi saat ia mencoba.',
+    diagnosis: '{name} menunjukkan kemauan untuk bekerja, tetapi masih perlu mengembangkan keterampilan dalam menangani {problem}. Cari tahu bagian pekerjaan yang belum dikuasai. Setelah itu, jelaskan cara yang benar, berikan contoh, dan dampingi saat ia mempraktikkannya.',
     script: [
-      ['Pembuka', '“{name}, saya melihat {you} sudah berusaha. Saya ingin memahami bagian mana yang masih sulit, supaya kita bisa mencari cara agar usaha tersebut menghasilkan kemajuan.”'],
+      ['Pembuka', '“{name}, saya melihat {you} sudah berusaha. Sekarang mari kita cari tahu bagian mana yang masih sulit, lalu kita latih cara mengerjakannya satu per satu.”'],
       ['Fakta', '“{facts}”'],
-      ['Pertanyaan', '“Bagian mana yang paling sulit bagi {you} saat mengerjakan tugas ini?” Setelah itu, tanyakan, “Apakah {you} ingin saya menunjukkan contohnya terlebih dahulu?”'],
-      ['Jika ia merasa disalahkan', '“Saya tidak sedang mengabaikan usaha {you}. Saya ingin kita menemukan cara kerja yang lebih jelas dan lebih mudah diterapkan.”'],
-      ['Kesepakatan', '“Bagaimana kalau minggu ini kita berlatih satu langkah terlebih dahulu, yaitu [sebut langkahnya]? Saya akan mengecek perkembangannya pada [hari].”'],
-      ['Penutup', '“Kalau ada bagian yang masih membingungkan saat mencoba, silakan hubungi saya. Kita cari solusinya bersama.”'],
+      ['Pertanyaan', '“Bagian mana yang paling sulit saat {you} mengerjakan tugas ini?” Setelah mendengar jawabannya, tanyakan, “Apakah akan membantu jika saya menunjukkan contoh cara mengerjakannya?”'],
+      ['Jika ia merasa disalahkan', '“Saya menghargai usaha yang sudah {you} lakukan. Pembicaraan ini bukan untuk mengabaikan usaha tersebut, melainkan untuk menemukan cara kerja yang lebih tepat dan mudah diterapkan.”'],
+      ['Kesepakatan', '“Minggu ini, mari kita fokus berlatih satu langkah terlebih dahulu: [sebutkan langkahnya]. Saya akan melihat perkembangan {you} pada [hari].”'],
+      ['Penutup', '“Fokus pada satu langkah itu dulu. Kalau macet, langsung hubungi saya supaya kita cepat menyelesaikannya.”'],
     ],
-    facts: 'Untuk {problem}, standar yang saya harapkan adalah [sebut standarnya]. Saat ini hasilnya masih [sebut hasilnya].',
-    plan: ['Bicara dan contohkan satu langkah kerja.', 'Amati ia mempraktikkan langkah itu.', 'Beri feedback spesifik atas hasilnya.', 'Putuskan: sudah membaik, atau perlu pelatihan tambahan.'],
+    facts: 'Untuk {problem}, standar yang harus dicapai adalah [sebutkan standarnya]. Saat ini, hasil yang dicapai masih [sebutkan hasil aktualnya].',
+    plan: ['Lakukan percakapan dan tunjukkan contoh untuk satu langkah kerja.', 'Amati saat ia mempraktikkan langkah tersebut.', 'Berikan umpan balik yang spesifik berdasarkan hasil kerjanya.', 'Putuskan: sudah membaik, atau perlu pelatihan tambahan.'],
     cues: [['Buka', 'Mulailah dengan mengakui usahanya, lalu sampaikan bahwa Anda ingin membantu menemukan cara kerja yang lebih efektif.'], ['Standar', 'Jelaskan standar yang diharapkan, kemudian bandingkan dengan hasil yang terlihat saat ini.'], ['Tanya', 'Tanyakan, “Bagian mana yang paling sulit saat ini?” lalu beri waktu untuk menjawab.'], ['Contohkan', 'Tunjukkan satu langkah kerja terlebih dahulu, kemudian minta ia mencoba langkah tersebut.'], ['Sepakati', 'Tentukan satu langkah yang akan dilatih minggu ini dan sepakati kapan Anda akan mengecek perkembangannya.']],
   },
   both: {
     avoid: ["Memberi target besar sekaligus.", "Menganggap diamnya sebagai tanda setuju.", "Menunggu ia berubah sendiri."],
     title: '{name} membutuhkan arahan yang jelas dan langkah awal yang realistis.',
-    diagnosis: '{name} mungkin masih membutuhkan arahan yang lebih jelas dan dukungan untuk kembali mencapai hasil yang diharapkan. Mulailah dengan menyepakati standar yang spesifik, lalu pilih satu target realistis untuk minggu ini. Tinjau hasilnya bersama sebelum menentukan langkah berikutnya.',
+    diagnosis: '{name} masih membutuhkan arahan yang lebih terstruktur untuk menyelesaikan pekerjaannya. Pastikan ia memahami standar yang harus dicapai, lalu berikan petunjuk yang jelas tentang cara memulainya. Tetapkan satu target kecil yang realistis untuk minggu ini, dampingi pelaksanaannya, dan tinjau hasilnya sebelum menambah target berikutnya.',
     script: [
-      ['Pembuka', '“{name}, saya ingin kita menyamakan harapan supaya {you} tahu persis apa yang saya butuhkan.”'],
+      ['Pembuka', '“{name}, hari ini saya ingin memastikan kita memiliki pemahaman yang sama tentang pekerjaan {you}. Saya akan menjelaskan standar yang diharapkan, lalu kita sepakati satu target yang bisa {you} capai terlebih dahulu.”'],
       ['Fakta', '“{facts}”'],
-      ['Pertanyaan', '“Dari standar itu, bagian mana yang menurut {you} paling berat?” Lalu: “Apa yang membuat {you} kurang bersemangat belakangan ini?”'],
+      ['Pertanyaan', '“Dari standar yang sudah kita bahas, bagian mana yang paling sulit untuk {you} penuhi?” Setelah itu, tanyakan, “Apa yang membuat pekerjaan ini terasa sulit atau kurang menarik belakangan ini?”'],
       ['Jika ia diam', 'Beri ia waktu untuk berpikir. Jika ia masih belum menjawab, tanyakan dengan lebih spesifik, “Dari beberapa hal tadi, mana yang paling menyulitkan pekerjaan?”'],
-      ['Kesepakatan', '“Minggu ini targetnya cukup satu: [sebut target kecil]. Kita cek hari [sebut hari].”'],
-      ['Penutup', '“Saya ingin {you} berhasil di sini. Kita mulai dari langkah kecil, dan saya akan dampingi.”'],
+      ['Kesepakatan', '“Untuk minggu ini, kita fokus pada satu target terlebih dahulu: [sebutkan target kecil]. Saya akan mengecek perkembangannya pada [sebutkan hari].”'],
+      ['Penutup', '“Fokus pada target itu dulu, lalu kita tentukan langkah berikutnya setelah melihat hasilnya.”'],
     ],
-    facts: 'Untuk {problem}, yang terjadi sekarang adalah [sebut kejadiannya]. Standar yang saya harapkan adalah [sebut standarnya].',
-    plan: ['Samakan harapan dan sepakati satu target kecil.', 'Cek target kecil pertama.', 'Tambah satu target berikutnya bila berhasil.', 'Putuskan: sudah membaik, atau masuk langkah berikutnya.'],
+    facts: 'Untuk {problem}, kondisi yang terjadi saat ini adalah [sebutkan kejadian atau hasilnya]. Standar yang harus dicapai adalah [sebutkan standar].',
+    plan: ['Pastikan standar dipahami dan sepakati satu target kecil.', 'Periksa pencapaian target kecil pertama.', 'Jika target pertama tercapai, sepakati satu target berikutnya.', 'Evaluasi apakah hasilnya sudah membaik atau perlu dilanjutkan ke tahap berikutnya.'],
     cues: [['Buka', 'Jelaskan bahwa tujuan percakapan ini adalah menyamakan harapan agar kedua pihak memahami hasil yang perlu dicapai.'], ['Standar', 'Ceritakan kejadian yang Anda amati, kemudian jelaskan standar kerja yang diharapkan.'], ['Tanya', 'Tanyakan, “Dari hal-hal yang kita bahas, bagian mana yang paling berat?”'], ['Dengarkan', 'Beri waktu untuk berpikir. Jika jawabannya belum jelas, ajukan pertanyaan yang lebih spesifik.'], ['Sepakati', 'Pilih satu target realistis untuk minggu ini, lalu tentukan kapan Anda akan membahas hasilnya bersama.']],
   },
   unclear: {
-    avoid: ["Menilai ia malas atau tidak peduli sebelum memastikan ia tahu standarnya.", "Menyebut standar yang hanya ada di kepala Anda.", "Menegur keras untuk hal yang belum pernah Anda bahas dengannya."],
+    avoid: ["Menganggap ia malas atau tidak peduli sebelum memastikan bahwa standar kerja sudah dijelaskan dengan jelas.", "Menuntut standar yang belum pernah disampaikan secara jelas.", "Memarahi anggota tim atas hal yang belum pernah dibahas atau disepakati."],
     title: '{name} perlu tahu persis standar yang Anda harapkan. Mulai dari sana.',
-    diagnosis: '{name} mungkin belum memahami standar yang Anda harapkan untuk {problem}. Standar yang belum pernah dibahas secara langsung tidak bisa dituntut, sehingga bagian pertama dari perbaikan ada di tangan Anda. Jelaskan standarnya dengan contoh yang konkret, minta ia mengulanginya dengan kalimatnya sendiri, lalu sepakati satu langkah dan tanggal untuk meninjau hasilnya.',
+    diagnosis: '{name} mungkin belum memahami standar yang Anda harapkan terkait {problem}. Jika standar belum pernah dijelaskan dengan jelas, jangan langsung menyalahkannya karena tidak memenuhi harapan tersebut. Mulailah dengan menjelaskan standar menggunakan contoh konkret. Minta ia menjelaskan kembali apa yang dipahaminya, lalu sepakati tindakan yang perlu dilakukan dan tanggal untuk meninjau hasilnya.',
     script: [
-      ['Pembuka', '“{name}, saya ingin menyamakan standar {problem} supaya {you} tahu persis apa yang saya harapkan.”'],
-      ['Bagian Anda', '“Sebelum kita lanjut, saya perlu mengakui satu hal: saya belum menjelaskan standar ini sejelas yang seharusnya. Itu bagian saya, dan hari ini saya perbaiki.”'],
+      ['Pembuka', '“{name}, saya ingin meluangkan 15 menit untuk membahas standar kerja terkait {problem}. Saya akan langsung ke intinya agar kita punya pemahaman yang sama tentang apa yang diharapkan.”'],
+      ['Bagian Anda', '“Sebelum kita lanjut, saya ingin mengakui bahwa saya belum menjelaskan standar ini dengan cukup jelas. Itu tanggung jawab saya. Hari ini, saya ingin memperjelasnya agar kita punya acuan yang sama.”'],
       ['Fakta', '“{facts}”'],
-      ['Pertanyaan', '“Supaya kita sepemahaman, coba {you} jelaskan kembali dengan kata-kata {you} sendiri, apa yang saya harapkan?” Beri ia waktu menjawab. Setelah itu, tanyakan, “Bagian mana dari standar ini yang paling sulit dipenuhi?”'],
-      ['Kesepakatan', '“Mulai [hari], standarnya satu: [ulangi standarnya]. Saya akan mengeceknya pada [tanggal], dan kita lihat hasilnya bersama.”'],
-      ['Penutup', '“Terima kasih sudah mau mendengarkan. Saya percaya {you} bisa memenuhinya.”'],
+      ['Pertanyaan', '“Agar saya tahu penjelasan saya sudah cukup jelas, coba jelaskan kembali dengan kata-kata {you} sendiri: standar apa yang perlu {you} capai?” Setelah ia menjawab, tanyakan, “Bagian mana dari standar tersebut yang menurut {you} paling sulit dipenuhi?”'],
+      ['Kesepakatan', '“Mulai [hari], kita akan menggunakan standar berikut: [ulangi standar]. Saya akan meninjau hasilnya pada [tanggal] bersama {you}.”'],
+      ['Penutup', '“Jadi standarnya sudah jelas. Kita cek bersama pada [tanggal].”'],
     ],
-    facts: 'Untuk {problem}, standar yang saya harapkan adalah [sebut standarnya, lengkap dengan angka atau batas waktunya]. Yang saya lihat belakangan ini adalah [sebut kejadiannya].',
-    plan: ['Jelaskan standar memakai naskah ini dan minta ia mengulanginya.', 'Tuliskan standarnya dan kirimkan kepadanya pada hari yang sama.', 'Amati apakah standar itu mulai terpenuhi.', 'Putuskan: sudah membaik, atau ada hal lain yang perlu digali.'],
+    facts: 'Untuk {problem}, standar yang harus dicapai adalah [sebutkan standar, termasuk angka atau batas waktunya]. Namun, berdasarkan pengamatan saya, yang terjadi saat ini adalah [sebutkan kejadian atau hasil yang ditemukan].',
+    plan: ['Jelaskan standar memakai naskah ini dan minta ia mengulanginya.', 'Tuliskan standarnya dan kirimkan kepadanya pada hari yang sama.', 'Periksa apakah standar tersebut mulai terpenuhi.', 'Evaluasi apakah hasilnya sudah membaik atau masih ada penyebab lain yang perlu ditelusuri.'],
     cues: [['Buka', 'Minta waktu 15 menit dan sampaikan bahwa Anda ingin menyamakan standar.'], ['Standar', 'Akui dulu bahwa Anda belum menjelaskan standarnya dengan jelas, lalu sebutkan standar beserta angka atau contohnya. {factsCue}'], ['Minta ulang', 'Minta ia mengulang standar itu dengan kata-katanya sendiri, lalu tanyakan bagian mana yang paling sulit dipenuhi.'], ['Dengarkan', 'Beri waktu untuk berpikir. Bila ia diam, tunggu beberapa detik sebelum menanyakan apa yang masih membuatnya ragu.'], ['Sepakati', 'Tentukan standar tertulis yang berlaku mulai hari ini dan tanggal untuk meninjau hasilnya.']],
   },
   blocked: {
     avoid: ["Menuntut hasil sebelum hambatannya beres.", "Langsung menyimpulkan ini masalah sikap.", "Menjanjikan bantuan yang tidak bisa Anda penuhi."],
     title: '{name} punya kemampuan dan kemauan. Mari cari hambatan yang perlu diatasi.',
-    diagnosis: '{name} menunjukkan kemampuan dan kemauan. Ada kemungkinan faktor di luar dirinya ikut memengaruhi hasil kerja. {obstacle} Bicarakan hambatan tersebut dan sepakati dukungan yang realistis sebelum menetapkan target berikutnya.',
+    diagnosis: '{name} memiliki kemampuan dan kemauan untuk bekerja. Namun, hasilnya mungkin terhambat oleh kondisi atau dukungan yang belum memadai. {obstacle} Cari tahu hambatan yang sebenarnya, lalu sepakati dukungan yang dapat diberikan dan langkah yang perlu dilakukan selanjutnya.',
     script: [
-      ['Pembuka', '“{name}, saya melihat {you} punya kemampuan dan kemauan untuk menyelesaikan pekerjaan ini. Namun, hasilnya belum sesuai harapan. Saya ingin memahami apakah ada hambatan yang bisa kita atasi bersama.”'],
+      ['Pembuka', '“{name}, saya tahu {you} memiliki kemampuan dan kemauan untuk menyelesaikan pekerjaan ini. Namun, hasilnya belum sesuai harapan. Mari kita cari tahu apa yang menghambat dan apa yang bisa kita lakukan untuk mengatasinya.”'],
       ['Fakta', '“{facts}”'],
-      ['Pertanyaan', '“Apa yang paling menghambat {you} saat ini?” Lalu: “Kalau satu hal bisa saya bereskan minggu ini, apa itu?”'],
-      ['Jika ia menyebut faktor di luar kendalinya', '“Terima kasih sudah menjelaskan. Mari kita lihat bersama, bagian mana yang bisa {you} kendalikan dan bagian mana yang perlu saya bantu.”'],
-      ['Kesepakatan', '“Saya akan [sebut bantuan Anda] paling lambat [tanggal]. {You} akan [sebut komitmennya].”'],
-      ['Penutup', '“Terima kasih sudah terbuka. Kita evaluasi bersama minggu depan.”'],
+      ['Pertanyaan', '“Apa hambatan terbesar yang {you} hadapi saat ini?” Lalu tanyakan, “Jika ada satu hal yang bisa saya bantu selesaikan minggu ini, apa yang paling {you} butuhkan?”'],
+      ['Jika ia menyebut faktor di luar kendalinya', '“Terima kasih sudah menjelaskan situasinya. Mari kita bedakan mana yang bisa {you} tangani sendiri dan mana yang membutuhkan bantuan atau keputusan dari saya.”'],
+      ['Kesepakatan', '“Saya akan membantu dengan cara [sebutkan bentuk bantuan] paling lambat [tanggal]. Dari sisi {you}, tindakan yang akan dilakukan adalah [sebutkan komitmen].”'],
+      ['Penutup', '“Kalau ada hambatan baru sebelum itu, langsung kabari saya. Kita evaluasi minggu depan.”'],
     ],
-    facts: 'Untuk {problem}, hasilnya belum sesuai harapan: [sebut kejadiannya].',
-    plan: ['Bicara dan temukan hambatannya.', 'Bereskan hambatan yang menjadi bagian Anda.', 'Cek apakah hasilnya mulai naik.', 'Putuskan: sudah membaik, atau ada hambatan lain.'],
+    facts: 'Untuk {problem}, hasil yang dicapai belum sesuai target. Contohnya, [sebutkan kejadian atau data pendukung].',
+    plan: ['Lakukan percakapan untuk mengidentifikasi hambatan.', 'Tindak lanjuti hambatan yang menjadi tanggung jawab Anda.', 'Periksa apakah hasil kerjanya mulai membaik.', 'Putuskan: sudah membaik, atau ada hambatan lain.'],
     cues: [['Buka', 'Sampaikan bahwa Anda melihat kemampuan dan kemauannya, lalu ajak mencari tahu hambatan yang mungkin terjadi.'], ['Fakta', 'Jelaskan hasil yang belum sesuai harapan dengan menyebutkan contoh dan data yang relevan.'], ['Tanya', 'Tanyakan, “Apa yang paling menghambat pekerjaan saat ini?” lalu dengarkan penjelasannya.'], ['Pisahkan', 'Bahas bersama mana yang bisa dikendalikan dan mana yang membutuhkan bantuan atau keputusan dari Anda.'], ['Sepakati', 'Tentukan bantuan yang akan Anda berikan, komitmen yang akan dilakukan anggota tim, dan tanggal untuk meninjau hasilnya.']],
   },
 };
@@ -232,7 +232,7 @@ export function buildCase(member, formal) {
   const t = isUnder ? UNDER[d.key] : PERFORM[d.key];
 
   const obstacle = isUnder
-    ? [d.clarity && 'Standar yang diharapkan mungkin belum dipahami dengan jelas.', d.environment && 'Alat, waktu, atau dukungan yang tersedia mungkin belum memadai.'].filter(Boolean).join(' ') || 'Tanyakan langsung apa yang menghambat pekerjaannya. Penyebabnya belum bisa dipastikan dari jawaban yang tersedia.'
+    ? [d.clarity && 'Standar kerja yang diharapkan mungkin belum dijelaskan atau dipahami sepenuhnya.', d.environment && 'Peralatan, waktu, atau dukungan yang dibutuhkan mungkin belum tersedia secara memadai.'].filter(Boolean).join(' ') || 'Penyebab hambatan belum diketahui. Tanyakan langsung apa yang membuat pekerjaan sulit diselesaikan.'
     : '';
   const problemPhrase = sit?.phrase ?? PROBLEM[d.problem];
   const fill = (s, prose = false) => s

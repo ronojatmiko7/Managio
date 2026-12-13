@@ -50,7 +50,7 @@ New managers land on one question, "Apa masalah terbesar anggota tim Anda saat i
 The app can weigh several causes behind the scenes. The manager sees one likely situation, one script and one plan of three steps.
 
 **Safeguards that stay, however simple the product gets:**
-- The app describes the situation, never the person: the section is called "Gambaran situasi", labels read like "Kemampuan terlihat, kemauan perlu digali", and status chips describe performance ("Kinerja turun").
+- The app describes the situation, never the person: the section is called "Gambaran situasi", labels read like "Mampu bekerja, tetapi motivasinya perlu dibangun", and status chips describe performance ("Kinerja turun").
 - Indonesian copy is written the way Indonesian managers talk: complete sentences joined with connectors. Everyday office English stays (feedback, perform, resign, e-wallet); niche jargon is translated.
 - No disciplinary step from a single quick diagnosis. The SP guide appears only after a firm conversation has not worked, and always routes through HRD.
 - A completed conversation does not count as a solved problem. Follow-up asks whether the person actually improved.

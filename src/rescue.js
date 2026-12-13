@@ -13,39 +13,39 @@ export const SITUATIONS = [
   { id: 'late', label: 'Sering terlambat atau kurang disiplin', problem: 1, phrase: 'kedisiplinan, terutama soal jam kerja dan kehadiran', short: 'disiplin' },
   { id: 'below', label: 'Hasil kerjanya di bawah standar', problem: 3, phrase: 'kualitas hasil kerja', short: 'kualitas kerja' },
   {
-    id: 'argue', label: 'Suka membantah atau melawan di depan anggota tim lain', problem: 2,
-    phrase: 'komunikasi saat berbeda pendapat', short: 'sering membantah',
+    id: 'argue', label: 'Menyampaikan bantahan di depan anggota tim lain', problem: 2,
+    phrase: 'cara menyampaikan ketidaksetujuan', short: 'menyanggah di depan tim',
     tip: {
       title: 'Karena ia membantah di depan anggota tim lain',
       lines: [
-        'Jangan menegurnya di depan anggota tim lain. Ajak bicara empat mata, sebaiknya dalam 24 jam setelah kejadian.',
-        'Sebutkan kejadiannya dengan tanggal dan contoh, lalu jelaskan dampaknya bagi tim. Jangan menilai wataknya.',
-        'Akui bahwa keberatannya mungkin benar, lalu sepakati tempat dan cara menyampaikannya, misalnya langsung kepada Anda sebelum rapat.',
+        'Jangan menegurnya di depan anggota tim. Ajak ia berbicara secara pribadi, idealnya dalam 24 jam setelah kejadian.',
+        'Jelaskan kejadian secara spesifik, termasuk tanggal dan contohnya. Terangkan dampaknya terhadap tim tanpa memberi label atau menilai kepribadiannya.',
+        'Beri ruang untuk mendengar alasan atau keberatannya. Jika ia memiliki masukan, sepakati cara menyampaikannya secara tepat, misalnya membicarakannya langsung dengan Anda sebelum atau sesudah rapat.',
       ],
     },
   },
   { id: 'drop', label: 'Kinerjanya turun drastis', problem: 0, phrase: 'pencapaian hasil kerja', short: 'kinerja turun' },
   {
-    id: 'morale', label: 'Tampak kehilangan semangat dan mungkin ingin resign', problem: 2,
-    phrase: 'sikap dan semangat kerja', short: 'semangat menurun',
+    id: 'morale', label: 'Terlihat kehilangan semangat dan mempertimbangkan untuk resign', problem: 2,
+    phrase: 'motivasi dan keterlibatan dalam pekerjaan', short: 'semangat kerja menurun',
     tip: {
       title: 'Karena ia mungkin ingin resign',
       lines: [
-        'Tanyakan secara terbuka apakah ia sedang mempertimbangkan untuk keluar. Pertanyaan langsung membuat orang lebih mudah jujur.',
-        'Siapkan lebih dulu apa yang realistis bisa Anda tawarkan, misalnya perubahan tugas atau jadwal, sehingga Anda tidak menjanjikan hal di luar wewenang Anda.',
-        'Libatkan HRD bila ia menyebut alasan yang menyangkut gaji, jenjang karier, atau perlakuan di tempat kerja.',
+        'Tanyakan dengan terbuka apakah ia sedang mempertimbangkan untuk mengundurkan diri. Dengarkan jawabannya tanpa menghakimi atau langsung membujuknya untuk bertahan.',
+        'Sebelum berbicara, pikirkan dukungan atau penyesuaian yang memang bisa Anda tawarkan, seperti perubahan tugas atau jadwal. Jangan menjanjikan sesuatu di luar kewenangan Anda.',
+        'Libatkan HRD jika masalahnya berkaitan dengan kompensasi, jenjang karier, kebijakan perusahaan, atau perlakuan di tempat kerja.',
       ],
     },
   },
   {
-    id: 'conflict', label: 'Berkonflik dengan rekan kerjanya', problem: 2,
-    phrase: 'hubungan kerja dengan rekan setim', short: 'konflik dengan rekan',
+    id: 'conflict', label: 'Mengalami konflik dengan rekan kerja', problem: 2,
+    phrase: 'hubungan kerja dengan rekan satu tim', short: 'konflik dengan rekan kerja',
     tip: {
       title: 'Karena ia berkonflik dengan rekan kerjanya',
       lines: [
-        'Dengarkan masing-masing pihak secara terpisah sebelum Anda mempertemukan mereka.',
-        'Jangan menjadi hakim di depan keduanya. Minta masing-masing menyebut satu hal yang ingin diubah dari cara kerja sama mereka.',
-        'Sepakati satu aturan kerja sama yang sederhana, lalu tinjau hasilnya dua minggu kemudian.',
+        'Dengarkan cerita masing-masing pihak secara terpisah sebelum memutuskan apakah mereka perlu dipertemukan.',
+        'Jangan terburu-buru menentukan siapa yang benar atau salah. Minta masing-masing pihak menyebutkan satu perubahan yang mereka butuhkan agar kerja sama membaik.',
+        'Buat satu kesepakatan kerja sama yang spesifik dan mudah dijalankan. Tinjau pelaksanaannya dua minggu kemudian.',
       ],
     },
   },
@@ -68,8 +68,8 @@ export const EXTRA_QUESTIONS = {
     o: ['Belum pernah', 'Sudah satu kali', 'Sudah berulang kali'],
     notes: [
       null,
-      { title: 'Karena ini percakapan lanjutan', lines: ['Mulai dengan menanyakan apa yang sudah ia coba sejak percakapan terakhir, lalu tegaskan kembali kesepakatan yang dulu Anda buat.'] },
-      { title: 'Karena sudah berulang kali dibahas', lines: ['Jangan mengulang nasihat yang sama. Tambahkan satu kalimat konsekuensi yang jelas dan sepakati batas waktunya.', 'Bicarakan dengan HRD sebelum Anda menetapkan langkah disiplin apa pun.'] },
+      { title: 'Karena ini percakapan lanjutan', lines: ['Ini bukan percakapan pertama. Tanyakan apa yang sudah ia lakukan sejak pembicaraan sebelumnya. Tinjau kesepakatan yang pernah dibuat dan bahas bagian yang belum terlaksana.'] },
+      { title: 'Karena sudah berulang kali dibahas', lines: ['Masalah ini sudah beberapa kali dibahas. Hindari mengulang teguran yang sama tanpa tindak lanjut. Jelaskan konsekuensi sesuai kebijakan perusahaan, sepakati batas waktu perbaikan, dan konsultasikan dengan HRD sebelum mengambil tindakan disipliner.'] },
     ],
   },
   support: {
@@ -82,8 +82,8 @@ export const EXTRA_QUESTIONS = {
     o: ['Tidak, hanya dia', 'Ada satu atau dua orang lain', 'Hampir semuanya'],
     notes: [
       null,
-      { title: 'Karena ada anggota tim lain dengan masalah serupa', lines: ['Bicarakan dengan masing-masing orang memakai pola kalimat yang sama, supaya perlakuannya adil.'] },
-      { title: 'Karena hampir seluruh tim mengalaminya', lines: ['Masalah yang muncul pada hampir semua orang biasanya berasal dari aturan, target, atau cara kerja tim. Bahas bersama seluruh tim dan perbaiki sistemnya lebih dulu sebelum menegur satu orang.'] },
+      { title: 'Karena ada anggota tim lain dengan masalah serupa', lines: ['Ada anggota tim lain yang mengalami masalah serupa. Periksa apakah penyebabnya juga sama. Bicarakan dengan setiap orang secara pribadi dan gunakan standar yang konsisten agar penanganannya adil.'] },
+      { title: 'Karena hampir seluruh tim mengalaminya', lines: ['Masalah ini dialami oleh sebagian besar tim. Kemungkinan ada hal dalam aturan, target, sumber daya, atau proses kerja yang perlu diperbaiki. Bahas bersama tim dan periksa sistem kerjanya sebelum menyimpulkan bahwa masalah berasal dari individu.'] },
     ],
   },
   personal: {
@@ -91,8 +91,8 @@ export const EXTRA_QUESTIONS = {
     o: ['Tidak ada yang saya tahu', 'Ya, saya tahu sebagian', 'Ia belum bercerita, tetapi saya curiga'],
     notes: [
       null,
-      { title: 'Karena ada masalah di luar pekerjaan', lines: ['Buka percakapan dengan menanyakan kabarnya sebelum membahas pekerjaan. Dengarkan sejauh yang ingin ia ceritakan, lalu tawarkan penyesuaian sementara yang realistis.', 'Bila ia membutuhkan bantuan di luar wewenang Anda, hubungkan dengan HRD.'] },
-      { title: 'Karena Anda mencurigai ada masalah di luar pekerjaan', lines: ['Tanyakan kabarnya lebih dulu dan beri ruang bagi ia untuk bercerita. Jangan mendesak, dan jangan menebak penyebabnya.'] },
+      { title: 'Karena ada masalah di luar pekerjaan', lines: ['Ia sedang menghadapi masalah di luar pekerjaan. Awali percakapan dengan menanyakan kabarnya. Dengarkan tanpa memaksa ia bercerita lebih jauh. Jika memungkinkan, tawarkan penyesuaian sementara yang realistis. Jika ia membutuhkan bantuan di luar kewenangan Anda, arahkan ke HRD atau saluran dukungan yang tersedia.'] },
+      { title: 'Karena Anda mencurigai ada masalah di luar pekerjaan', lines: ['Anda menduga ada masalah di luar pekerjaan, tetapi belum mendapat konfirmasi. Tanyakan kabarnya dan beri kesempatan untuk bercerita jika ia bersedia. Jangan mendesak atau menyimpulkan sendiri penyebab perubahan perilakunya.'] },
     ],
   },
 };
