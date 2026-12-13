@@ -1,5 +1,5 @@
 // Script lines tuned to the team member's work style (question 7).
-// Order in every array: [cepat dan tegas, ramah dan ekspresif, tenang dan stabil, teliti dan hati-hati].
+// Order in every array: [singkat dan tegas (D), ramah dan ekspresif (I), tenang dan stabil (S), teliti dan terstruktur (C)].
 // The app never names the underlying model; the manager only sees a script that fits the person.
 // Placeholders: {name}, {you}, {You}, {problem} are filled in engine.js. Cue lines speak to the manager as "Anda".
 
@@ -7,10 +7,10 @@ export const STYLE_SCRIPTS = {
   // ── Perbaiki kinerja ─────────────────────────────────
   unwilling: {
     open: [
-      '“{name}, saya minta waktu 15 menit untuk membahas {problem}. Saya akan langsung ke intinya, karena saya tahu {you} mampu menanganinya dan saya ingin kita cepat menemukan jalan keluarnya.”',
-      '“{name}, boleh kita berbincang sekitar 15 menit? Saya ingin mendengar kabar {you} dulu, lalu kita bahas {problem} bersama. Saya ingat {you} pernah menangani hal ini dengan sangat baik, jadi saya ingin tahu apa yang berubah belakangan ini.”',
-      '“{name}, apakah ada waktu sekitar 15 menit? Saya ingin membahas {problem} dengan santai. Saya tahu {you} pernah menangani hal ini dengan baik, sehingga saya hanya ingin memahami apa yang sedang terjadi supaya saya bisa membantu.”',
-      '“{name}, saya ingin meluangkan 15 menit untuk membahas {problem}. Saya sudah menyiapkan beberapa data supaya pembahasannya jelas. Catatan sebelumnya menunjukkan {you} mampu menangani hal ini dengan baik, sehingga saya ingin memahami apa yang berubah.”',
+      '“{name}, saya ingin membahas {problem} selama sekitar 15 menit. Saya tahu {you} punya kemampuan untuk menanganinya. Karena itu, saya ingin memahami apa yang sedang terjadi dan menentukan langkah perbaikannya.”',
+      '“{name}, boleh kita berbincang sekitar 15 menit? Saya ingin mendengar kabar {you} terlebih dahulu, lalu membahas {problem}. Saya ingat {you} pernah menangani hal ini dengan baik. Apa yang berubah belakangan ini?”',
+      '“{name}, apakah {you} punya waktu sekitar 15 menit? Saya ingin membahas {problem} dengan tenang. Saya tahu {you} pernah menangani hal ini dengan baik, jadi saya ingin memahami apa yang sedang terjadi dan apakah ada hal yang bisa saya bantu.”',
+      '“{name}, saya ingin meluangkan 15 menit untuk membahas {problem}. Saya sudah menyiapkan data hasil kerja sebelumnya dan kondisi terkini agar kita bisa melihat perubahan yang terjadi secara objektif.”',
     ],
     close: [
       '“Jadi kita sepakat pada langkah tadi. Saya percaya {you} bisa memperbaiki hasilnya, dan kita cek bersama pada [tanggal].”',
@@ -27,10 +27,10 @@ export const STYLE_SCRIPTS = {
   },
   untrained: {
     open: [
-      '“{name}, saya lihat {you} sudah berusaha keras. Supaya usaha itu cepat membuahkan hasil, mari kita bahas bagian yang paling menyulitkan, lalu kita bereskan satu per satu.”',
-      '“{name}, saya senang melihat semangat {you} dalam mengerjakan tugas ini. Saya ingin membantu supaya usaha {you} terlihat hasilnya, jadi mari kita cari bersama bagian mana yang masih terasa sulit.”',
-      '“{name}, saya melihat {you} sudah berusaha dengan sungguh-sungguh. Tidak perlu khawatir, karena belajar cara baru memang butuh waktu. Saya ingin memahami bagian mana yang masih sulit supaya kita bisa melatihnya pelan-pelan.”',
-      '“{name}, saya melihat {you} sudah berusaha. Saya ingin kita melihat langkah kerjanya satu per satu, supaya kita tahu persis bagian mana yang perlu diperbaiki dan bagaimana caranya.”',
+      '“{name}, saya melihat {you} sudah berusaha. Sekarang mari kita cari tahu bagian mana yang masih sulit, lalu kita latih cara mengerjakannya satu per satu.”',
+      '“{name}, saya menghargai usaha dan semangat {you} dalam mengerjakan tugas ini. Saya ingin membantu agar usaha tersebut menghasilkan pekerjaan yang lebih baik. Mari kita cari tahu bagian mana yang masih terasa sulit.”',
+      '“{name}, saya melihat {you} sudah berusaha dengan sungguh-sungguh. Menguasai cara kerja baru memang membutuhkan waktu. Saya ingin tahu bagian mana yang masih sulit agar kita bisa berlatih bersama, tahap demi tahap.”',
+      '“{name}, saya melihat {you} sudah berusaha. Mari kita periksa proses kerjanya satu per satu untuk menemukan keterampilan mana yang masih perlu ditingkatkan dan cara memperbaikinya.”',
     ],
     close: [
       '“Fokus pada satu langkah itu dulu. Kalau macet, langsung hubungi saya supaya kita cepat menyelesaikannya.”',
@@ -47,10 +47,10 @@ export const STYLE_SCRIPTS = {
   },
   both: {
     open: [
-      '“{name}, saya ingin kita menyamakan harapan hari ini. Saya akan jelaskan standarnya dengan singkat, lalu kita tentukan satu target yang realistis.”',
-      '“{name}, terima kasih sudah meluangkan waktu. Saya ingin kita berbincang soal pekerjaan {you} belakangan ini, supaya kita punya gambaran yang sama tentang apa yang diharapkan dan bagaimana saya bisa membantu.”',
-      '“{name}, saya ingin kita berbincang dengan santai tentang pekerjaan belakangan ini. Tujuan saya adalah memastikan {you} tahu apa yang diharapkan dan merasa didukung untuk mencapainya.”',
-      '“{name}, saya ingin kita menyamakan harapan secara jelas. Saya sudah menuliskan standarnya, sehingga kita bisa membahasnya poin demi poin.”',
+      '“{name}, hari ini saya ingin memastikan kita memiliki pemahaman yang sama tentang pekerjaan {you}. Saya akan menjelaskan standar yang diharapkan, lalu kita sepakati satu target yang bisa {you} capai terlebih dahulu.”',
+      '“{name}, terima kasih sudah meluangkan waktu. Saya ingin membahas pekerjaan {you} belakangan ini, memastikan apa yang diharapkan sudah jelas, dan mencari tahu dukungan apa yang {you} perlukan.”',
+      '“{name}, saya ingin berbincang dengan tenang tentang pekerjaan {you}. Saya ingin memastikan bahwa {you} memahami apa yang perlu dicapai dan tahu bahwa saya siap membantu prosesnya.”',
+      '“{name}, saya ingin memastikan standar kerja yang diharapkan sudah jelas. Saya sudah menyiapkan rinciannya agar kita bisa membahas setiap poin secara terstruktur.”',
     ],
     close: [
       '“Fokus pada target itu dulu, lalu kita tentukan langkah berikutnya setelah melihat hasilnya.”',
@@ -65,12 +65,32 @@ export const STYLE_SCRIPTS = {
       'Tunjukkan standar yang sudah Anda tuliskan, lalu bahas satu per satu.',
     ],
   },
+  unclear: {
+    open: [
+      '“{name}, saya ingin meluangkan 15 menit untuk membahas standar kerja terkait {problem}. Saya akan langsung ke intinya agar kita punya pemahaman yang sama tentang apa yang diharapkan.”',
+      '“{name}, boleh kita berbincang sekitar 15 menit? Saya ingin mendengar kabar {you} terlebih dahulu, lalu kita membahas harapan kerja terkait {problem} agar ke depannya kita sama-sama memahami apa yang perlu dilakukan.”',
+      '“{name}, apakah {you} punya waktu sekitar 15 menit? Saya ingin membahas {problem} dengan tenang. Tujuan saya sederhana: memastikan bahwa harapan dan standar kerja sudah saya jelaskan dengan baik.”',
+      '“{name}, saya ingin meluangkan 15 menit untuk membahas standar kerja terkait {problem}. Saya sudah menyiapkan standar tertulis agar kita bisa meninjaunya satu per satu.”',
+    ],
+    close: [
+      '“Jadi standarnya sudah jelas. Kita cek bersama pada [tanggal].”',
+      '“Terima kasih sudah membahas ini bersama saya. Saya yakin {you} bisa mengikuti standar yang sudah kita sepakati. Kita tinjau hasilnya pada [tanggal].”',
+      '“Terima kasih sudah terbuka dalam pembicaraan ini. Jika masih ada yang belum jelas, silakan tanyakan kapan saja. Kita akan membahas perkembangannya kembali pada [tanggal].”',
+      '“Saya akan mengirimkan standar tertulis hari ini agar bisa {you} jadikan acuan. Pada [tanggal], kita akan meninjau hasilnya berdasarkan ukuran yang sama.”',
+    ],
+    cueOpen: [
+      'Minta waktu 15 menit dan langsung sampaikan bahwa Anda ingin menyamakan standar.',
+      'Tanyakan kabarnya dengan hangat, lalu ajak menyamakan harapan sebagai pembicaraan bersama.',
+      'Ajak berbincang dengan tenang, dan sampaikan sejak awal bahwa tujuan Anda memperjelas harapan.',
+      'Siapkan standar tertulis, lalu tunjukkan dan bahas satu per satu.',
+    ],
+  },
   blocked: {
     open: [
-      '“{name}, saya tahu {you} mampu dan mau, tetapi hasilnya belum sesuai harapan. Mari kita cari hambatannya sekarang, supaya bisa segera kita singkirkan.”',
-      '“{name}, saya selalu melihat {you} punya kemampuan dan semangat yang baik. Karena itu, saya ingin tahu apa yang sedang menghambat, supaya kita bisa mengatasinya bersama.”',
-      '“{name}, saya melihat {you} punya kemampuan dan kemauan, sehingga saya yakin ada hal lain yang sedang menghambat. Saya ingin mendengar dari sudut pandang {you} dulu, lalu kita cari jalan keluarnya bersama.”',
-      '“{name}, kemampuan dan kemauan {you} sudah terlihat, tetapi hasilnya belum sesuai harapan. Saya ingin kita memetakan hambatannya satu per satu, supaya jelas mana yang perlu saya bantu.”',
+      '“{name}, saya tahu {you} memiliki kemampuan dan kemauan untuk menyelesaikan pekerjaan ini. Namun, hasilnya belum sesuai harapan. Mari kita cari tahu apa yang menghambat dan apa yang bisa kita lakukan untuk mengatasinya.”',
+      '“{name}, saya melihat {you} memiliki kemampuan dan semangat kerja yang baik. Saya ingin memahami apa yang sedang menghambat pekerjaan {you} agar kita bisa mencari jalan keluarnya bersama.”',
+      '“{name}, saya melihat {you} memiliki kemampuan dan kemauan untuk bekerja. Karena hasilnya belum sesuai harapan, saya ingin mendengar dari sudut pandang {you}: apa yang sedang menghambat pekerjaan?”',
+      '“{name}, {you} sudah menunjukkan kemampuan dan kemauan untuk bekerja, tetapi hasilnya belum sesuai target. Mari kita identifikasi hambatan yang ada dan tentukan bagian mana yang bisa saya bantu.”',
     ],
     close: [
       '“Kalau ada hambatan baru sebelum itu, langsung kabari saya. Kita evaluasi minggu depan.”',
@@ -91,7 +111,7 @@ export const STYLE_SCRIPTS = {
     open: [
       '“{name}, saya ingin meluangkan 20 menit untuk membicarakan rencana {you} ke depan. Saya akan terus terang, karena kontribusi {you} penting bagi tim ini.”',
       '“{name}, saya ingin meluangkan 20 menit khusus untuk berbincang tentang {you}, termasuk pengalaman {you} di tim ini dan apa yang {you} harapkan ke depan.”',
-      '“{name}, saya ingin meluangkan 20 menit untuk berbincang santai tentang pengalaman {you} di sini. Tidak ada masalah yang ingin saya bahas, saya hanya ingin tahu kabar dan rencana {you}.”',
+      '“{name}, saya ingin meluangkan 20 menit untuk berbincang santai tentang pengalaman {you} di sini. Percakapan ini santai dan tidak menyangkut masalah apa pun. Saya ingin tahu kabar dan rencana {you}.”',
       '“{name}, saya ingin meluangkan 20 menit untuk membahas perkembangan karier {you} secara terbuka. Saya ingin memahami apa yang sudah berjalan baik dan apa yang perlu diperbaiki dari sisi pekerjaan {you}.”',
     ],
     appreciation: [
@@ -195,10 +215,10 @@ export const STYLE_SCRIPTS = {
 
 // How to deliver the facts (Perbaiki kinerja), shown before the quoted facts in the script
 export const FACTS_STYLE = [
-  'Sampaikan faktanya dalam dua atau tiga kalimat, lalu langsung lanjut ke pertanyaan:',
-  'Sampaikan faktanya dengan nada bersahabat, lalu jelaskan dampaknya bagi tim:',
-  'Sampaikan faktanya dengan tenang dan tanpa nada menyalahkan, lalu beri ia waktu untuk menanggapi:',
-  'Sampaikan faktanya lengkap dengan tanggal dan angka, karena ia akan menanyakan detailnya:',
+  'Jelaskan fakta dalam dua atau tiga kalimat, lalu lanjutkan dengan pertanyaan:',
+  'Sampaikan fakta dengan nada bersahabat, lalu jelaskan dampaknya terhadap tim:',
+  'Sampaikan fakta tanpa menyalahkan, lalu beri ia waktu untuk menanggapi:',
+  'Sampaikan fakta dengan data, tanggal, dan angka yang jelas:',
 ];
 
 // Added to the second Live Mode cue (facts or standard)

@@ -7,12 +7,13 @@ import { useState } from 'react';
 import RatingCard from '../components/Rating.jsx';
 import PricingCard from '../components/PricingCard.jsx';
 import { wasAsked } from '../beta.js';
+import { firstName } from '../rescue.js';
 
 function OutcomeRating({ m, c, outcome }) {
   const key = `outcome-${m.id}-${m.case.createdAt}`;
   const [answered, setAnswered] = useState(false);
   if (m.example || (wasAsked(key) && !answered)) return null;
-  const first = m.name.split(' ')[0];
+  const first = firstName(m);
   return (
     <>
     <RatingCard askKey={key} kind="outcome" meta={{ caseType: c.type, caseKey: c.key, outcome }} onDone={() => setAnswered(true)}
@@ -50,7 +51,7 @@ export function Followup({ app }) {
   const m = app.member;
   if (!m.case) return null;
   const c = buildCase(m, app.formal);
-  const first = m.name.split(' ')[0];
+  const first = firstName(m);
   const items = c.plan.slice(0, ACTION_STEPS);
   const canJudge = talked(m.case);
   const done = doneCount(m.case);
@@ -142,7 +143,7 @@ function OptionCard({ icon, iconBg, title, text, primary, onClick }) {
 
 export function Escalate({ app }) {
   const m = app.member;
-  const first = m.name.split(' ')[0];
+  const first = firstName(m);
   const isUnder = m.case?.type !== 'perform';
   const c = buildCase(m, app.formal);
   const coach = (
@@ -183,7 +184,7 @@ export function Escalate({ app }) {
 }
 
 export function SpGuide({ app }) {
-  const first = app.member.name.split(' ')[0];
+  const first = firstName(app.member);
   const you = app.formal ? 'Anda' : 'kamu';
   const steps = [
     ['Sebelum SP', 'Kumpulkan catatan fakta, tanggal, dan percakapan sebelumnya, termasuk kesepakatan yang tidak dijalankan. Bahas rencana ini dengan HRD sebelum surat dibuat.'],

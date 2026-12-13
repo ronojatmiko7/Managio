@@ -15,7 +15,7 @@ export function Login({ app }) {
     setBusy(true);
     await registerTester({ name, email, jobTitle, company });
     app.sendLink(email).catch(() => {}); // sign-in link for syncing; the app works right away without it
-    app.go('culture');
+    app.startRescue(); // straight to the first question; the style choice lives in Akun
   };
   return (
     <form className="screen" style={{ paddingTop: 56, gap: 24 }} onSubmit={submit}>

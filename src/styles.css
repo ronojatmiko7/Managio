@@ -291,6 +291,8 @@ a { color: var(--primary-pressed); }
   .result-grid > .r-avoid { grid-column: 1; grid-row: 4; }
   .result-grid > .r-script { grid-column: 2; grid-row: 3 / span 3; }
   .result-grid > .r-plan { grid-column: 1; grid-row: 5; }
+  .result-grid > .r-add { grid-column: 1; grid-row: 6; }
+  .result-grid > .r-fit { grid-column: 1 / -1; grid-row: 7; }
   .profile-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 }
 
@@ -423,3 +425,9 @@ button:disabled, .btn:disabled { cursor: not-allowed; opacity: .55; }
 .focus-rail::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: var(--radius-pill); background: var(--primary); }
 .eyebrow { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary-pressed); }
 .focus-title { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; }
+
+/* ───────── Painkiller flow ───────── */
+.opt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-chip { min-height: 40px; padding: 8px 14px; border-radius: var(--radius-pill); border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .875rem; font-weight: 500; text-align: left; cursor: pointer; }
+.opt-chip[aria-pressed="true"] { background: var(--primary-tint); border-color: var(--primary); color: var(--primary-pressed); font-weight: 600; }
+.field textarea { font: inherit; }

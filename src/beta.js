@@ -39,7 +39,7 @@ export async function registerTester({ name, email, jobTitle = '', company = '' 
 }
 
 // ── Feedback (with an offline queue so nothing is lost) ──
-function queue(item) { write(K.queue, [...read(K.queue, []), item]); }
+function queue(item) { write(K.queue, [...read(K.queue, []), item].slice(-200)); }
 
 export async function flushQueue() {
   const items = read(K.queue, []);
@@ -98,4 +98,18 @@ export async function sendPricing({ payer, priceOption }) {
   };
   markAsked(PRICING_KEY);
   try { await insert('managio_pricing_survey', row); } catch { queue({ table: 'managio_pricing_survey', row }); }
+}
+
+// ── Events (activation funnel) ───────────────────────────
+// Insert-only into managio_events; if offline or the table is missing the event waits in the queue (capped).
+export function track(event, props = {}) {
+  const t = getTester();
+  const row = { tester_id: t?.id ?? 'anonymous', event, props, app_version: APP_VERSION, screen_width: window.innerWidth };
+  insert('managio_events', row).catch(() => queue({ table: 'managio_events', row }));
+}
+// True only the first time it is asked on this device
+export function firstTime(key) {
+  if (wasAsked(key)) return false;
+  markAsked(key);
+  return true;
 }

@@ -7,6 +7,7 @@ import PricingCard from '../components/PricingCard.jsx';
 import RatingCard from '../components/Rating.jsx';
 import FocusRail from '../components/FocusRail.jsx';
 import { linkWasSent } from '../sync.js';
+import { firstName } from '../rescue.js';
 import { Chat, CheckCircle, Plus, Back, TeamIcon, BookIcon, ChartIcon, TrendDown, Star, Close } from '../components/Icons.jsx';
 
 export function StatusChip({ status }) {
@@ -118,7 +119,7 @@ export function Team({ app }) {
       )}
 
       {talkMember && !wasAsked(talkKey) && (
-        <RatingCard askKey={talkKey} kind="talk" question={`Seberapa membantu naskah saat Anda bicara dengan ${talkMember.name.split(' ')[0]}?`}
+        <RatingCard askKey={talkKey} kind="talk" question={`Seberapa membantu naskah saat Anda bicara dengan ${firstName(talkMember)}?`}
           meta={{ caseType: talkMember.case.type, caseKey: talkCase.key }} />
       )}
 
@@ -129,7 +130,7 @@ export function Team({ app }) {
       )}
 
       <h2 className="h2">Apa yang ingin Anda lakukan hari ini?</h2>
-      <ActionCards app={app} />
+      <ActionCards app={{ ...app, startSession: (t) => (t === 'under' ? app.startRescue() : app.startSession(t)) }} />
 
       <div className="segmented" role="tablist" aria-label="Pilih tim">
         <button role="tab" aria-selected={mine} className={mine ? 'on' : ''} onClick={() => app.setMode('mine')}>
@@ -162,7 +163,7 @@ export function Team({ app }) {
             <button key={m.id} className="next-row" onClick={() => app.openFollowup(m.id)}>
               <span className="avatar" style={{ width: 36, height: 36, fontSize: '.8125rem' }}>{m.initials}</span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
-                <span className="small strong">{m.name.split(' ')[0]}</span>
+                <span className="small strong">{firstName(m)}</span>
                 <span className="caption" style={{ color: 'var(--text-2)' }}>{step.text}</span>
               </span>
               <span className={`chip ${when.cls}`}>{when.tag}</span>
@@ -173,9 +174,10 @@ export function Team({ app }) {
 
       {list.length === 0 ? (
         <div className="card pad" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14, padding: 28, boxShadow: 'none' }}>
-          <h2 className="h2">Tambahkan anggota tim pertama Anda</h2>
-          <p className="small muted" style={{ margin: 0, maxWidth: 380 }}>Cukup nama dan jabatannya. Setelah itu Anda bisa memulai sesi untuk anggota tim yang kinerjanya turun atau yang kinerjanya bagus.</p>
-          <button className="btn" onClick={() => app.openAdd(false)}><Plus color="var(--on-primary)" />Tambah anggota tim</button>
+          <h2 className="h2">Ada anggota tim yang sedang bermasalah?</h2>
+          <p className="small muted" style={{ margin: 0, maxWidth: 380 }}>Jawab lima pertanyaan singkat dan Anda mendapat naskah percakapan yang siap dipakai. Anda tidak perlu mengisi data siapa pun lebih dulu.</p>
+          <button className="btn" onClick={app.startRescue}>Mulai dari masalahnya</button>
+          <button className="btn ghost" onClick={() => app.openAdd(false)}><Plus color="var(--primary-pressed)" />Tambah anggota tim dulu</button>
           <button className="btn ghost" onClick={() => app.setMode('example')}>Lihat tim contoh dulu</button>
         </div>
       ) : (
@@ -314,7 +316,7 @@ export function AddMember({ app }) {
 
 export function Profile({ app }) {
   const m = app.member;
-  const first = m.name.split(' ')[0];
+  const first = firstName(m);
   const c = m.case ? buildCase(m, app.formal) : null;
   const [note, setNote] = useState(m.note ?? '');
 
