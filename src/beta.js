@@ -9,6 +9,9 @@ const K = { tester: 'managio.tester.v1', queue: 'managio.feedbackQueue.v1', aske
 const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage optional */ } };
 
+// Where this browser first came from (e.g. 'ebook'), set by captureDeepLink in rescue.js
+const readSrc = () => { try { return localStorage.getItem('managio.src.v1') || null; } catch { return null; } };
+
 const randomId = () => (crypto.randomUUID ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
 
 async function insert(table, row) {
@@ -28,7 +31,7 @@ export const saveTester = (t) => write(K.tester, t);
 export const clearTester = () => { try { localStorage.removeItem(K.tester); } catch { /* storage optional */ } };
 
 export async function registerTester({ name, email, jobTitle = '', company = '' }) {
-  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), jobTitle: jobTitle.trim(), company: company.trim(), joinedAt: new Date().toISOString() };
+  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), jobTitle: jobTitle.trim(), company: company.trim(), joinedAt: new Date().toISOString(), src: readSrc() };
   write(K.tester, tester);
   try {
     await insert('managio_beta_testers', { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, company: tester.company || null, user_agent: navigator.userAgent.slice(0, 400) });
@@ -104,7 +107,8 @@ export async function sendPricing({ payer, priceOption }) {
 // Insert-only into managio_events; if offline or the table is missing the event waits in the queue (capped).
 export function track(event, props = {}) {
   const t = getTester();
-  const row = { tester_id: t?.id ?? 'anonymous', event, props, app_version: APP_VERSION, screen_width: window.innerWidth };
+  const src = readSrc();
+  const row = { tester_id: t?.id ?? 'anonymous', event, props: src ? { ...props, src } : props, app_version: APP_VERSION, screen_width: window.innerWidth };
   insert('managio_events', row).catch(() => queue({ table: 'managio_events', row }));
 }
 // True only the first time it is asked on this device

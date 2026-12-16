@@ -9,8 +9,10 @@ const STYLES = [
   { name: 'teliti dan terstruktur', tip: 'siapkan data, contoh, dan standar tertulis yang relevan' },
 ];
 
-const PROBLEM = ['pencapaian target', 'kedisiplinan, terutama soal jam kerja dan kehadiran', 'sikap dan semangat kerja', 'kualitas hasil kerja'];
-const PROBLEM_SHORT = ['target tidak tercapai', 'disiplin', 'sikap dan semangat', 'kualitas kerja'];
+// Index 4 = suspected dishonesty: handled as an investigation, never as a coaching conversation
+export const INVESTIGATION = 4;
+const PROBLEM = ['pencapaian target', 'kedisiplinan, terutama soal jam kerja dan kehadiran', 'sikap dan semangat kerja', 'kualitas hasil kerja', 'dugaan ketidakjujuran'];
+const PROBLEM_SHORT = ['target tidak tercapai', 'disiplin', 'sikap dan semangat', 'kualitas kerja', 'dugaan tidak jujur'];
 const STRENGTH = ['selalu mencapai bahkan melewati target', 'bisa diandalkan untuk tugas sulit', 'sering membantu rekan lain', 'punya ide perbaikan yang berguna'];
 const DESIRE = ['tantangan baru', 'pengakuan', 'keleluasaan mengatur cara kerjanya', 'kepastian karier dan penghasilan'];
 
@@ -50,6 +52,9 @@ export function diagnose(type, a) {
     if (key !== 'recognize' && recognize) flags.push('Jarang diapresiasi');
     if (key !== 'retain' && a[3] === 1) flags.push('Mulai gelisah');
     return { type, key, ...meta, style, flags };
+  }
+  if (a[0] === INVESTIGATION) {
+    return { type, key: 'investigate', label: 'Perlu diklarifikasi berdasarkan bukti bersama HRD', status: 'problem', style, flags: [], problem: a[0] };
   }
   const skill = a[1] <= 1; // Sering / Kadang-kadang
   const willScore = [2, 1, 0, 0][a[4]] + [2, 1, 0, 0][a[5]];
@@ -147,6 +152,21 @@ const UNDER = {
     plan: ['Lakukan percakapan untuk mengidentifikasi hambatan.', 'Tindak lanjuti hambatan yang menjadi tanggung jawab Anda.', 'Periksa apakah hasil kerjanya mulai membaik.', 'Putuskan: sudah membaik, atau ada hambatan lain.'],
     cues: [['Buka', 'Sampaikan bahwa Anda melihat kemampuan dan kemauannya, lalu ajak mencari tahu hambatan yang mungkin terjadi.'], ['Fakta', 'Jelaskan hasil yang belum sesuai harapan dengan menyebutkan contoh dan data yang relevan.'], ['Tanya', 'Tanyakan, “Apa yang paling menghambat pekerjaan saat ini?” lalu dengarkan penjelasannya.'], ['Pisahkan', 'Bahas bersama mana yang bisa dikendalikan dan mana yang membutuhkan bantuan atau keputusan dari Anda.'], ['Sepakati', 'Tentukan bantuan yang akan Anda berikan, komitmen yang akan dilakukan anggota tim, dan tanggal untuk meninjau hasilnya.']],
   },
+  // Book, Bab 7. The script lines come from the book's Lampiran; it always uses "Anda".
+  investigate: {
+    avoid: ['Menuduh atau menginterogasi sebelum bukti awal terkumpul.', 'Membahas kecurigaan ini dengan anggota tim lain, termasuk teman dekat Anda di kantor.', 'Mengambil keputusan sendiri tanpa HRD, atau membiarkan prosesnya menggantung terlalu lama.'],
+    title: 'Kumpulkan bukti, lalu klarifikasi secara adil bersama HRD.',
+    diagnosis: 'Dugaan ketidakjujuran menyangkut integritas, sehingga penanganannya berbeda dari masalah kinerja. Jaga kerahasiaannya, kumpulkan bukti awal bersama HRD, lalu beri ia kesempatan penuh untuk menjelaskan dalam wawancara yang dihadiri minimal dua perwakilan perusahaan. Keputusan diambil bersama HRD sesuai peraturan perusahaan, dan sebaiknya tidak dibiarkan menggantung terlalu lama.',
+    script: [
+      ['Pembuka', '“Kami sedang meninjau [jenis dokumen] untuk periode [periode], dan ada beberapa hal yang perlu kami klarifikasi bersama Anda.”'],
+      ['Pertanyaan', '“Bisakah Anda menjelaskan [transaksi atau kejadian] pada tanggal [tanggal]?”'],
+      ['Setelah bukti ditunjukkan', '“Bisakah Anda menjelaskan perbedaan antara laporan ini dan data yang kami terima?”'],
+      ['Hak jawab', 'Beri ia kesempatan penuh untuk menjelaskan sudut pandangnya, menyerahkan bukti tandingan, atau mengakui perbuatannya. Catat semua pernyataannya apa adanya.'],
+      ['Kesepakatan', '“Kami mencatat penjelasan Anda, dan kami akan menyampaikan keputusan setelah meninjau seluruh bukti bersama HRD.”'],
+    ],
+    plan: ['Lakukan wawancara klarifikasi di ruang tertutup bersama minimal dua perwakilan manajemen atau HRD, dan catat seluruh pernyataannya.', 'Tinjau penjelasannya bersama HRD dan cocokkan dengan bukti yang ada.', 'Sampaikan keputusan sesuai peraturan perusahaan, didampingi HRD.', 'Periksa apakah sistem pengawasan perlu diperbaiki agar kejadian serupa tidak terulang.'],
+    cues: [['Buka', 'Sampaikan dengan tenang bahwa perusahaan sedang meninjau dokumen tertentu dan membutuhkan klarifikasinya.'], ['Tanya', 'Minta ia menjelaskan kejadian atau transaksi pada tanggal tertentu, lalu dengarkan sampai selesai.'], ['Bukti', 'Tunjukkan bukti secara bertahap, lalu tanyakan perbedaan antara laporannya dan data yang ada.'], ['Catat', 'Catat seluruh penjelasannya apa adanya. Hindari perdebatan dan jangan menyimpulkan di tempat.'], ['Tutup', 'Sampaikan bahwa keputusan akan diberikan setelah seluruh bukti ditinjau bersama HRD.']],
+  },
 };
 
 const PERFORM = {
@@ -230,6 +250,7 @@ export function buildCase(member, formal) {
   const Who = unnamed ? 'Anggota tim Anda' : name;
   const isUnder = kase.type === 'under';
   const t = isUnder ? UNDER[d.key] : PERFORM[d.key];
+  const investigate = d.key === 'investigate';
 
   const obstacle = isUnder
     ? [d.clarity && 'Standar kerja yang diharapkan mungkin belum dijelaskan atau dipahami sepenuhnya.', d.environment && 'Peralatan, waktu, atau dukungan yang dibutuhkan mungkin belum tersedia secara memadai.'].filter(Boolean).join(' ') || 'Penyebab hambatan belum diketahui. Tanyakan langsung apa yang membuat pekerjaan sulit diselesaikan.'
@@ -259,7 +280,7 @@ export function buildCase(member, formal) {
   });
   const styledCues = t.cues.map(([label, text], i) => {
     if (i === 0 && S.cueOpen) return [label, S.cueOpen[si]];
-    if (i === 1) return [label, `${text} ${isUnder ? FACTS_CUE_STYLE[si] : APPRECIATION_CUE_STYLE[si]}`];
+    if (i === 1 && !investigate) return [label, `${text} ${isUnder ? FACTS_CUE_STYLE[si] : APPRECIATION_CUE_STYLE[si]}`];
     return [label, text];
   });
   const offsets = t.offsets ?? [0, 3, 7, 14];
@@ -274,7 +295,9 @@ export function buildCase(member, formal) {
     return { date: d ? fmtDate(d) : null, iso: kase.dates?.[i] ?? '', due: d, text: fill(text) };
   });
 
-  const why = rescue
+  const why = investigate
+    ? 'Dugaan ketidakjujuran ditangani dengan proses klarifikasi yang sama untuk siapa pun. Karena itu, Managio tidak menanyakan keahlian, sikap, atau karakternya, dan naskahnya selalu memakai sapaan “Anda”.'
+    : rescue
     ? `Gambaran ini berasal dari jawaban Anda tentang pemahaman standar, keahlian, dan sikap kerjanya. ${d.key === 'unclear' ? 'Karena standarnya belum pernah dijelaskan dengan jelas, bagian itu diselesaikan lebih dulu sebelum Anda menilai kemauan atau keahliannya.' : ''} Karena karakternya ${d.style.name}, ${d.style.tip}.`.replace('  ', ' ')
     : isUnder
     ? `Jawaban pertanyaan 2 menunjukkan ${d.skill ? 'ia pernah berhasil melakukannya' : 'ia jarang atau belum pernah berhasil melakukannya'}. Jawaban pertanyaan 5 dan 6 menunjukkan ${d.will ? 'energi dan sikap yang baik' : 'energi atau sikap yang sedang turun'}.${d.clarity || d.environment ? ' Pertanyaan 3 dan 4 menunjukkan ada hambatan yang perlu Anda bereskan.' : ''} Karena gaya kerjanya ${d.style.name}, ${d.style.tip}.`
@@ -290,7 +313,9 @@ export function buildCase(member, formal) {
     key: d.key,
     avoid: t.avoid,
     evidence,
-    meaning: isUnder
+    meaning: investigate
+      ? 'Ini masalah integritas. Kumpulkan bukti dan libatkan HRD sebelum Anda berbicara dengannya.'
+      : isUnder
       ? { unclear: 'Ia mungkin belum tahu persis standar yang Anda harapkan. Jelaskan standarnya lebih dulu sebelum menilai kemauan atau keahliannya.', blocked: 'Kemampuan dan kemauannya terlihat, tetapi mungkin ada hambatan yang perlu diatasi.', unwilling: 'Kemampuannya terlihat, tetapi alasan di balik perubahan hasil kerjanya perlu digali.', untrained: 'Ia tampak mau berusaha, tetapi mungkin masih membutuhkan arahan atau latihan.', both: 'Ia mungkin membutuhkan arahan yang lebih jelas dan dukungan bertahap.' }[d.key]
       : { retain: 'Ada tanda bahwa ia mungkin sedang mempertimbangkan peluang lain. Tanyakan langsung apa yang ia pikirkan.', burnout: 'Beban kerjanya mungkin terlalu berat dan perlu ditinjau bersama.', recognize: 'Kontribusinya perlu diapresiasi secara lebih spesifik.', grow: 'Ia mungkin siap membahas peluang pengembangan berikutnya.' }[d.key],
     next: nextIndex === -1 ? null : { index: nextIndex, date: plan[nextIndex].date, due: plan[nextIndex].due, text: plan[nextIndex].text },
@@ -299,19 +324,23 @@ export function buildCase(member, formal) {
     title: fill(t.title, true),
     diagnosis: fill(t.diagnosis, true),
     why,
-    chips: [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
+    chips: investigate ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`, 'Libatkan HRD'] : [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
     script: styledScript.map(([title, text]) => ({ title, text: fill(text) })),
-    styleNote: `Naskah ini sudah disesuaikan dengan gaya kerja ${who} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
+    styleNote: investigate ? 'Naskah ini berasal dari Bab 7 buku Panduan Lengkap Mengelola Karyawan Bermasalah. Jalankan wawancara bersama minimal dua perwakilan manajemen atau HRD.' : `Naskah ini sudah disesuaikan dengan gaya kerja ${who} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
     plan,
     cues: styledCues.map(([label, text]) => ({ label, text: fill(text) })),
-    followQ: isUnder ? 'Sudah membaik?' : 'Masih bersemangat dan terlibat?',
-    followHint: isUnder
+    followQ: investigate ? 'Prosesnya sudah selesai?' : isUnder ? 'Sudah membaik?' : 'Masih bersemangat dan terlibat?',
+    followHint: investigate
+      ? 'Pastikan keputusan sudah diambil bersama HRD dan disampaikan sesuai peraturan perusahaan.'
+      : isUnder
       ? `Bandingkan hasil kerja ${who} dengan hal-hal yang telah disepakati dalam percakapan.`
       : `Perhatikan energi ${who} dan perubahannya sejak percakapan terakhir.`,
-    doneTitle: isUnder ? `${Who} kembali ke jalur.` : `${Who} tetap terlibat.`,
-    doneBody: isUnder
+    doneTitle: investigate ? 'Proses klarifikasi selesai.' : isUnder ? `${Who} kembali ke jalur.` : `${Who} tetap terlibat.`,
+    doneBody: investigate
+      ? 'Simpan catatan wawancara dan keputusan di HRD. Periksa juga apakah sistem pengawasannya perlu diperbaiki.'
+      : isUnder
       ? 'Statusnya berubah menjadi sesuai jalur. Cek lagi dalam dua minggu agar perbaikannya bertahan.'
       : 'Jadwalkan sesi berikutnya dalam sebulan agar ia tidak terlupakan.',
-    sessionLabel: isUnder ? `Sesi perbaikan: ${sit?.short ?? PROBLEM_SHORT[d.problem]}` : 'Sesi pengembangan: kinerja bagus',
+    sessionLabel: investigate ? 'Klarifikasi: dugaan tidak jujur' : isUnder ? `Sesi perbaikan: ${sit?.short ?? PROBLEM_SHORT[d.problem]}` : 'Sesi pengembangan: kinerja bagus',
   };
 }

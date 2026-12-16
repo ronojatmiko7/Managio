@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BackButton } from './Team.jsx';
 import { Circle } from '../components/Icons.jsx';
-import { SITUATIONS, RESCUE_QUESTIONS, EXTRA_QUESTIONS, nextExtra, MAX_EXTRA_ROUNDS, rescueSummary } from '../rescue.js';
+import { SITUATIONS, RESCUE_QUESTIONS, EXTRA_QUESTIONS, nextExtra, MAX_EXTRA_ROUNDS, rescueSummary, isInvestigation } from '../rescue.js';
 import { WA_NUMBER } from '../config.js';
 
 const TOTAL = RESCUE_QUESTIONS.length + 1; // the situation question plus four taps
@@ -169,7 +169,7 @@ export function FitCheck({ app, className = '' }) {
             ))}
           </div>
         </div>
-        {RESCUE_QUESTIONS.map((q, qi) => (
+        {!isInvestigation(r.situation) && RESCUE_QUESTIONS.map((q, qi) => (
           <div key={q.key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="caption strong muted">{q.q}</span>
             <div className="opt-chips">

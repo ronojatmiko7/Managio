@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { registerTester } from '../beta.js';
+import { registerTester, track } from '../beta.js';
 import { Logo, Building, Chat } from '../components/Icons.jsx';
 
 export function Login({ app }) {
@@ -14,8 +14,9 @@ export function Login({ app }) {
     if (!valid || busy) return;
     setBusy(true);
     await registerTester({ name, email, jobTitle, company });
+    track('signup');
     app.sendLink(email).catch(() => {}); // sign-in link for syncing; the app works right away without it
-    app.startRescue(); // straight to the first question; the style choice lives in Akun
+    app.startAfterSignup(); // straight to the first question (or the case from an ebook link); the style choice lives in Akun
   };
   return (
     <form className="screen" style={{ paddingTop: 56, gap: 24 }} onSubmit={submit}>

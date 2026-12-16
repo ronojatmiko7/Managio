@@ -39,6 +39,26 @@ New managers land on one question, "Apa masalah terbesar anggota tim Anda saat i
 - Situation tips and extra-answer notes in `rescue.js` are drafts for Rono to review.
 - Events go to `managio_events` (`docs/sql/managio_events.sql`, run once). `first_script_generated` is the activation metric. Every fit check answer is logged, so the share of "belum" shows whether the script library is failing.
 
+## Ebook integration (Dec 2026)
+
+Managio is the app version of the book *Buku Panduan Lengkap Mengelola Karyawan Bermasalah*. Every case chapter in the book links straight to its case here, so the reader skips the "find the chapter, then find the script" lookups.
+
+- **Deep links:** `/?kasus=<key>&src=ebook`. `captureDeepLink()` in `src/rescue.js` runs before the first render: it stores the situation (same key as the landing page, `managio.lpSituation.v1`) and the first-touch source (`managio.src.v1`), logs `deep_link_opened`, then removes both parameters from the address bar. A signed-in tester lands on question 2; a new visitor signs up first and then lands on question 2 (`startAfterSignup`). An unknown key shows the normal first question.
+- **Keys:** `gen-z-aturan` (Bab 3), `senior-menolak-perubahan` (Bab 4), `toxic-star` (Bab 5), `tidak-disiplin` (Bab 6), `tidak-jujur` (Bab 7), `kinerja-rendah` (Bab 8), `konflik-dua-orang` (Bab 9), `sering-mengeluh` (Bab 11), `muka-dua` (Bab 12). The raw situation ids also work.
+- **Six new situations** in `SITUATIONS`: `genz`, `senior`, `toxic`, `complain`, `mismatch`, `dishonest`. Existing ones gained their chapter: `late` (Bab 6), `below` and `drop` (Bab 8), `conflict` (Bab 9).
+- **Result screen:** under Catatan tambahan, a "Dari buku" note shows that chapter's Lampiran script word for word plus the chapter reference, and situations with `hrd: true` add the HRD notice. The generated script stays as it was.
+- **Suspected dishonesty (Bab 7)** is an investigation: no four taps, no DISC styling, the `investigate` template in `engine.js` (book script, always "Anda"), no extra questions in the fit check (a script that does not fit goes to Rono on WhatsApp).
+- **Source tracking:** every event carries `props.src` once a browser arrived through a tagged link, and the tester profile keeps `src`. Ebook activation in the SQL editor:
+
+```sql
+select count(distinct tester_id) filter (where event = 'deep_link_opened') opened,
+       count(distinct tester_id) filter (where event = 'signup') signed_up,
+       count(distinct tester_id) filter (where event = 'first_script_generated') first_script
+from managio_events where props->>'src' = 'ebook';
+```
+
+Note: `deep_link_opened` fires before signup, so it is logged with `tester_id = 'anonymous'`; count signups and first scripts per tester.
+
 ## Product principles
 
 **The one rule:** a feature earns its place only if it makes the manager's next action easier. Never add a step to the manager's problem. Replace a step that already exists, or better, remove one.
