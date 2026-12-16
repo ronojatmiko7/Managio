@@ -37,7 +37,6 @@ export default function Feedback({ app }) {
     <form className="screen" onSubmit={submit}>
       <BackButton onClick={() => app.go('team')} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
         <h1 className="h1">Beri masukan</h1>
         <p className="body muted" style={{ fontSize: '.9375rem' }}>Ceritakan apa yang membantu, apa yang membingungkan, atau apa yang Anda harapkan ada di Managio.</p>
       </div>

@@ -168,7 +168,7 @@ export function Result({ app }) {
         )}
 
         {TESTING_MODE && (
-          <p className="caption muted span-all" style={{ margin: 0 }}>Mode beta: naskah ini masih dalam tahap penyempurnaan. Sebelum digunakan, sesuaikan bagian dalam [kurung siku] dengan situasi yang sebenarnya.</p>
+          <p className="caption muted span-all" style={{ margin: 0 }}>Sebelum digunakan, sesuaikan bagian dalam [kurung siku] dengan situasi yang sebenarnya.</p>
         )}
 
         <Section className="r-script" title="Naskah percakapan" open={open.script} onToggle={() => toggle('script')}>

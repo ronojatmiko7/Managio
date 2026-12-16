@@ -85,9 +85,29 @@ Tokens live in `:root` in `src/styles.css`, with a matching dark-mode block that
 - **Spacing:** 4px base. Card padding 20px.
 - **Rules:** one H1 per screen, no cards inside cards, lists of people sit in one grouped container, the Focus Rail appears only for a meaningful message, Live Mode stays dark.
 
-## Beta offer (fixed decision)
+## Paid launch (fixed decision, 16 Dec 2026)
 
-Beta testers are Founding Members: every Managio feature, including future ones, **gratis selamanya**. Keep this wording consistent on the landing page, onboarding, sidebar and account screen. Copy rewrites must not change it to "selama program beta".
+The beta is closed. **Rp299.000 one-time, lifetime access including future features**, sold on Scalev.
+
+- **First case free.** Anyone can finish one case. Starting a second case (Butuh naskah sekarang, a new situation, or a session from the team page) opens the paywall when the user has no access. Existing cases stay open.
+- **Who has access** (`managio_access` table, checked by `managio_access_status()`): `owner` (Rono), `founding` (the 6 beta testers who completed a case: Dede, Aris, Amrin, Iis, Dien, Atala; recognised by their tester id, no sign-in needed) and `paid` (Scalev buyers, recognised by the email they sign in with). Inactive beta signups pay like everyone else.
+- **Purchase flow:** paywall → Scalev checkout (`SCALEV_CHECKOUT_URL` in `src/config.js`) → Scalev webhook → `supabase/functions/scalev-webhook` grants access to the purchase email and sends a sign-in link → buyer clicks it and the app opens with access. Scalev's post-payment redirect goes to `/?bayar=berhasil`, which only shows a message.
+- **Signup** asks for Nomor WhatsApp in place of Perusahaan (stored as 62xxxxxxxxxx in `managio_beta_testers.whatsapp`).
+
+### Scalev setup (once)
+1. Product: type Digital, one variant, access Permanent, price Rp299.000, Scalev delivery off. Copy the variant's `Unique ID: variant_...`.
+2. Checkout page: email required (label it "Email untuk masuk ke Managio"), PayLink on, "Redirect to a custom URL after payment" on → `https://managio-eight.vercel.app/?bayar=berhasil`.
+3. Settings → Developers → Webhooks (Basic plan or above): URL `https://bervlosjswfmqhxisikn.supabase.co/functions/v1/scalev-webhook`, events `order.created` and `payment.received`. Copy the signing secret.
+4. Supabase → Edge Functions → Secrets: `SCALEV_WEBHOOK_SECRET` = the signing secret, `MANAGIO_VARIANT_IDS` = the variant unique id (comma-separate several).
+5. Paste the checkout URL into `SCALEV_CHECKOUT_URL` and deploy.
+6. Supabase → Authentication → SMTP: a custom sender is required, because the built-in sender only delivers about 2 emails per hour and only to project members.
+
+### Checking purchases
+```sql
+select o.scalev_order_id, o.email, o.payment_status, o.paid_at, o.access_granted_at from managio_scalev_orders o order by o.updated_at desc;
+select event_name, error, received_at from managio_scalev_events where error is not null order by received_at desc;
+-- grant access by hand (e.g. bank transfer): insert into managio_access (email, kind, note) values ('buyer@email.com', 'paid', 'manual');
+```
 
 ## Account sync (team data across devices)
 
@@ -118,13 +138,9 @@ from managio_feedback f
 join managio_beta_testers t on t.tester_id = f.tester_id
 where f.testimonial_consent and f.comment is not null
 order by f.rating desc, f.created_at desc;
-## Pricing survey
+## Pricing survey (retired)
 
-Founding Members see a one-time card right after their first outcome rating (testers who rated an outcome before this feature see it once on the dashboard). Two taps: who would pay (self / company / none) and which option feels reasonable (Rp29k, 49k or 99k per month; one-time Rp299k or 499k). Answers go to `managio_pricing_survey` (insert-only). Summary in the SQL editor:
-
-```sql
-select payer, price_option, count(*) from managio_pricing_survey group by 1, 2 order by 1, 3 desc;
-```
+The card was removed at the paid launch; answers stay in `managio_pricing_survey`.
 
 ## Install on Android
 

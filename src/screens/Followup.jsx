@@ -5,7 +5,6 @@ import Stepper from '../components/Stepper.jsx';
 import { BackButton } from './Team.jsx';
 import { useState } from 'react';
 import RatingCard from '../components/Rating.jsx';
-import PricingCard from '../components/PricingCard.jsx';
 import { wasAsked } from '../beta.js';
 import { firstName } from '../rescue.js';
 
@@ -19,7 +18,6 @@ function OutcomeRating({ m, c, outcome }) {
     <RatingCard askKey={key} kind="outcome" meta={{ caseType: c.type, caseKey: c.key, outcome }} onDone={() => setAnswered(true)}
       question={outcome === 'improved' ? `Seberapa besar peran Managio dalam perubahan ${first}?` : `Seberapa membantu Managio dalam menangani ${first} sejauh ini?`}
       lowLabel="Tidak berperan" highLabel="Sangat berperan" />
-    {answered && <div style={{ marginTop: 12 }}><PricingCard /></div>}
     </>
   );
 }

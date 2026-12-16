@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { registerTester, track } from '../beta.js';
+import { validWa } from '../access.js';
+import { PRICE_LABEL } from '../config.js';
 import { Logo, Building, Chat } from '../components/Icons.jsx';
 
 export function Login({ app }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [jobTitle, setJobTitle] = useState('');
-  const [company, setCompany] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
   const [busy, setBusy] = useState(false);
-  const valid = name.trim() && jobTitle.trim() && company.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const valid = name.trim() && jobTitle.trim() && validWa(whatsapp) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const submit = async (e) => {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
-    await registerTester({ name, email, jobTitle, company });
+    await registerTester({ name, email, jobTitle, whatsapp });
     track('signup');
     app.sendLink(email).catch(() => {}); // sign-in link for syncing; the app works right away without it
     app.startAfterSignup(); // straight to the first question (or the case from an ebook link); the style choice lives in Akun
@@ -25,20 +27,20 @@ export function Login({ app }) {
         <span style={{ fontSize: '1.25rem', fontWeight: 700 }}>Managio</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <span className="founder" style={{ alignSelf: 'flex-start' }}>Program beta · Founding Member</span>
-        <h1 className="display">Gabung sebagai beta tester</h1>
-        <p className="body muted">Beta tester mendapat akses Founding Member: semua fitur Managio, termasuk fitur yang akan datang, gratis selamanya.</p>
+        <span className="founder" style={{ alignSelf: 'flex-start' }}>Kasus pertama gratis</span>
+        <h1 className="display">Buat akun Managio</h1>
+        <p className="body muted">Selesaikan satu masalah tim Anda hari ini tanpa biaya. Setelah itu, akses selamanya cukup {PRICE_LABEL} sekali bayar.</p>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Anda" autoComplete="name" required /></label>
         <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required /></label>
         <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Contoh: Area Manager" autoComplete="organization-title" required /></label>
-        <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Nama perusahaan Anda" autoComplete="organization" required /></label>
+<label className="field">Nomor WhatsApp<input type="tel" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Contoh: 0812 3456 7890" autoComplete="tel" required /></label>
       </div>
-      <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Gabung dan mulai'}</button>
+      <button type="submit" className="btn" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Mulai kasus pertama'}</button>
       <div className="tint auth-hide" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '14px 16px', borderRadius: 16 }}>
         <Chat />
-        <span className="caption" style={{ color: 'var(--text-2)' }}>Sebagai gantinya, kami sesekali meminta penilaian singkat di dalam aplikasi. Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</span>
+        <span className="caption" style={{ color: 'var(--text-2)' }}>Nomor WhatsApp kami pakai untuk membantu Anda jika naskahnya belum pas. Data tim Anda tersimpan di akun Managio supaya bisa dibuka di perangkat mana pun. Kami tidak akan menjual, membagikan, atau menyalahgunakan data tersebut.</span>
       </div>
       <SignInWithEmail app={app} />
     </form>
@@ -57,7 +59,7 @@ function SignInWithEmail({ app }) {
     try { await app.sendLink(email); setState('sent'); } catch { setState('error'); }
   };
   if (!open) {
-    return <button type="button" className="link-btn" onClick={() => setOpen(true)}>Sudah pernah daftar? Masuk dengan email</button>;
+    return <button type="button" className="link-btn" onClick={() => setOpen(true)}>Sudah punya akun atau sudah membeli? Masuk dengan email</button>;
   }
   return (
     <div className="soft" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

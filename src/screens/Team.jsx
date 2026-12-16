@@ -3,7 +3,8 @@ import { STATUS } from '../data.js';
 import { buildCase, fmtShort, todayLong, doneCount, ACTION_STEPS } from '../engine.js';
 import { TESTING_MODE } from '../config.js';
 import { getTester, saveTester, wasAsked, npsDue, outcomeRated, PRICING_KEY } from '../beta.js';
-import PricingCard from '../components/PricingCard.jsx';
+import { AccessNote } from '../components/Sidebar.jsx';
+import { validWa, normalizeWa } from '../access.js';
 import RatingCard from '../components/Rating.jsx';
 import { linkWasSent } from '../sync.js';
 import { firstName, displayName, isUnnamed } from '../rescue.js';
@@ -102,7 +103,6 @@ export function Team({ app }) {
       <button className="sos-link" onClick={() => app.startSession('perform')}>Kembangkan potensi anggota tim yang kinerjanya sudah baik</button>
 
       {mine && !app.session && getTester()?.email && <SyncBanner app={app} />}
-      {mine && outcomeRated() && !wasAsked(PRICING_KEY) && <PricingCard />}
       {app.showInstallCard && (
         <div className="banner" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
@@ -132,7 +132,7 @@ export function Team({ app }) {
       {!talkMember && npsDue(app.myMembers.some((m) => m.case)) && (
         <RatingCard askKey="nps-card" kind="nps" scale={10}
           question="Seberapa besar kemungkinan Anda merekomendasikan Managio ke sesama manajer?"
-          hint="Pertanyaan mingguan untuk beta tester." />
+          hint="Pertanyaan singkat setiap minggu." />
       )}
 
       <div className="segmented" role="tablist" aria-label="Pilih tim">
@@ -212,16 +212,16 @@ export function Team({ app }) {
   );
 }
 
-// Name, jabatan and perusahaan can be changed; email stays because it is the sign-in address
+// Name, jabatan and WhatsApp can be changed; email stays because it is the sign-in address
 function ProfileForm({ t, onDone }) {
   const [name, setName] = useState(t?.name ?? '');
   const [jobTitle, setJobTitle] = useState(t?.jobTitle ?? '');
-  const [company, setCompany] = useState(t?.company ?? '');
-  const valid = name.trim() && jobTitle.trim() && company.trim();
+  const [whatsapp, setWhatsapp] = useState(t?.whatsapp ?? '');
+  const valid = name.trim() && jobTitle.trim() && (!whatsapp.trim() || validWa(whatsapp));
   const save = (e) => {
     e.preventDefault();
     if (!valid) return;
-    saveTester({ ...t, name: name.trim(), jobTitle: jobTitle.trim(), company: company.trim() });
+    saveTester({ ...t, name: name.trim(), jobTitle: jobTitle.trim(), whatsapp: whatsapp.trim() ? normalizeWa(whatsapp) : '' });
     onDone(true);
   };
   return (
@@ -229,7 +229,7 @@ function ProfileForm({ t, onDone }) {
       <span className="strong">Ubah data diri</span>
       <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
       <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} autoComplete="organization-title" required /></label>
-      <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" required /></label>
+      <label className="field">Nomor WhatsApp<input type="tel" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Contoh: 0812 3456 7890" autoComplete="tel" /></label>
       <span className="caption muted">Email {t?.email} dipakai untuk masuk ke akun, sehingga tidak bisa diubah dari halaman ini.</span>
       <div className="row" style={{ gap: 10 }}>
         <button type="submit" className="btn" disabled={!valid}>Simpan</button>
@@ -405,11 +405,10 @@ export function Account({ app }) {
       <BackButton onClick={() => app.go('team')} />
       <h1 className="h1">Akun</h1>
       <div className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
-        <span className="strong">{t?.name ?? 'Beta tester'}</span>
+        <span className="strong">{t?.name ?? 'Akun Anda'}</span>
         {(t?.jobTitle || t?.company) && <span className="small" style={{ color: 'var(--text-2)' }}>{[t.jobTitle, t.company].filter(Boolean).join(' · ')}</span>}
         <span className="small muted">{t?.email}</span>
-        <span className="small" style={{ color: 'var(--text-2)' }}>Sebagai beta tester, Anda mendapat semua fitur Managio, termasuk fitur yang akan datang, gratis selamanya.</span>
+        <AccessNote app={app} />
         {!editing && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setEditing(true)}>Ubah data diri</button>}
       </div>
       {editing && <ProfileForm t={t} onDone={(saved) => { if (saved) app.profileSaved(); setEditing(false); }} />}
