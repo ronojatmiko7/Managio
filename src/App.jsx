@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EXAMPLE_MEMBERS } from './data.js';
-import { diagnose } from './engine.js';
+import { diagnose, INVESTIGATION } from './engine.js';
 import { PAYWALL_ENABLED } from './config.js';
 import Sidebar from './components/Sidebar.jsx';
 import { Login, Culture, AuthLayout } from './screens/Onboarding.jsx';
@@ -10,7 +10,7 @@ import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
 import { Rescue, RescueQuiz } from './screens/Rescue.jsx';
-import { RESCUE_QUESTIONS, SITUATIONS, UNNAMED, LP_SITUATION_KEY, newRescueMember, updateRescue as applyRescue } from './rescue.js';
+import { RESCUE_QUESTIONS, UNNAMED, newRescueMember, updateRescue as applyRescue, captureDeepLink, takePendingSituation, isInvestigation } from './rescue.js';
 import { getTester, saveTester, clearTester, flushQueue, track, firstTime } from './beta.js';
 import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
@@ -22,16 +22,20 @@ const CONTENT_W = {
   rescue: '640px', rescueQuiz: '600px', addMember: '560px', feedback: '600px', followup: '680px', done: '520px', escalate: '680px', spGuide: '720px', account: '640px',
 };
 const STORAGE_KEY = 'managio.myTeam.v1';
+// A link from the ebook (?kasus=…&src=ebook) is read before the first render
+captureDeepLink();
 const REGISTER_KEY = 'managio.register.v1';
 
 // The team is cached in this browser and, once the manager signs in, synced to their Managio account.
 const loadRegister = () => { try { return localStorage.getItem(REGISTER_KEY) || 'formal'; } catch { return 'formal'; } };
 const loadTeam = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []; } catch { return []; } };
 const RESOLVED_UNDER = 'Kemampuan dan kemauannya sudah terlihat kembali';
+const RESOLVED_INVESTIGATION = 'Proses klarifikasi sudah selesai';
+const resolvedLabel = (m) => (m.case.answers?.[0] === INVESTIGATION ? RESOLVED_INVESTIGATION : RESOLVED_UNDER);
 // Labels are recomputed from the saved answers, so wording changes reach existing sessions too
 const refreshLabels = (list) => (Array.isArray(list) ? list : []).map((m) => {
   if (!m.case?.answers?.length) return m;
-  const label = m.case.closed && m.case.type === 'under' ? RESOLVED_UNDER : diagnose(m.case.type, m.case.answers).label;
+  const label = m.case.closed && m.case.type === 'under' ? resolvedLabel(m) : diagnose(m.case.type, m.case.answers).label;
   return label === m.label ? m : { ...m, label };
 });
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
@@ -67,15 +71,12 @@ export default function App() {
   const latest = useRef({ myMembers: [], register: 'formal' });
   latest.current = { myMembers, register };
 
-  // A situation chosen on the landing page skips the first question after signup
+  // A situation chosen on the landing page or in an ebook link skips the first question.
+  // New visitors keep it until they sign up (startAfterSignup).
   useEffect(() => {
-    let id = null;
-    try {
-      if (!getTester()) return;
-      id = localStorage.getItem(LP_SITUATION_KEY);
-      if (id) localStorage.removeItem(LP_SITUATION_KEY);
-    } catch { /* storage optional */ }
-    if (id && SITUATIONS.some((x) => x.id === id) && window.location.hash !== '#/landing') app.pickRescue(id);
+    if (!getTester() || window.location.hash === '#/landing') return;
+    const id = takePendingSituation();
+    if (id) app.pickRescue(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -189,6 +190,17 @@ export default function App() {
     // Signup and a finished quiz are not places to go back to
     navigate(next, cur === 'login' || cur === 'culture' || ((cur === 'quiz' || cur === 'rescueQuiz') && next === 'result'));
   };
+  // The last tap (or an investigation) creates the case and opens the result
+  const finishRescue = (full) => {
+    const id = `m${Date.now()}`;
+    setRescue(full);
+    setMyMembers((ms) => [...ms, newRescueMember(id, full, diagnose)]);
+    setMode('mine'); setMemberId(id); setCaseType('under'); setQ(0);
+    const props = { situation: full.situation, answers: full.answers };
+    track('script_generated', props);
+    if (firstTime('first-script')) track('first_script_generated', props);
+    go('result');
+  };
   const beginQuiz = (id, type) => { setMemberId(id); setCaseType(type); setQ(0); setAnswers([]); go('quiz'); };
 
   const app = {
@@ -223,20 +235,19 @@ export default function App() {
     // Painkiller flow: one situation question, four taps, then the script
     rescue,
     startRescue: () => { setRescue({ situation: null, answers: [], extras: {} }); track('rescue_started'); go('rescue'); },
-    pickRescue: (id) => { setRescue({ situation: id, answers: [], extras: {} }); track('situation_selected', { situation: id }); go('rescueQuiz'); },
+    pickRescue: (id) => {
+      track('situation_selected', { situation: id });
+      // Suspected dishonesty skips the four taps: it is handled the same way for everyone
+      if (isInvestigation(id)) { finishRescue({ situation: id, answers: [0, 0, 0, 0], extras: {} }); return; }
+      setRescue({ situation: id, answers: [], extras: {} }); go('rescueQuiz');
+    },
+    startAfterSignup: () => { const id = takePendingSituation(); if (id) app.pickRescue(id); else app.startRescue(); },
     sendOther: (text) => track('situation_other', { text: text.trim().slice(0, 500) }),
     rescueBack: () => setRescue((r) => ({ ...r, answers: r.answers.slice(0, -1) })),
     rescueAnswer: (i) => {
       const answers = [...rescue.answers, i];
       if (answers.length < RESCUE_QUESTIONS.length) { setRescue({ ...rescue, answers }); return; }
-      const id = `m${Date.now()}`;
-      const full = { ...rescue, answers };
-      setMyMembers((ms) => [...ms, newRescueMember(id, full, diagnose)]);
-      setMode('mine'); setMemberId(id); setCaseType('under'); setQ(0);
-      const props = { situation: full.situation, answers };
-      track('script_generated', props);
-      if (firstTime('first-script')) track('first_script_generated', props);
-      go('result');
+      finishRescue({ ...rescue, answers });
     },
     updateRescue: (patch) => updateMember(memberId, (m) => applyRescue(m, patch, diagnose)),
     renameRescue: (name) => {
@@ -287,7 +298,7 @@ export default function App() {
     markResolved: (id) => {
       updateMember(id, (m) => ({
         status: 'good',
-        label: m.case.type === 'under' ? RESOLVED_UNDER : m.label,
+        label: m.case.type === 'under' ? resolvedLabel(m) : m.label,
         case: { ...m.case, closed: true, outcome: 'improved', closedAt: new Date().toISOString() },
       }));
       go('done');
