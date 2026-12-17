@@ -21,15 +21,15 @@ const PICKS = [
 
 const STEPS = [
   ['Pilih situasinya.', 'Pilih masalah yang sedang Anda hadapi dengan anggota tim. Anda tidak perlu memasukkan nama siapa pun.'],
-  ['Jawab empat pertanyaan singkat.', 'Berikan gambaran tentang pemahaman anggota tim terhadap standar kerja, tingkat keahlian, sikap kerja, dan karakter komunikasinya. Setiap pertanyaan dapat dijawab dengan satu pilihan.'],
-  ['Gunakan panduan percakapannya.', 'Managio menyajikan gambaran situasi, hal yang perlu dihindari, naskah percakapan enam langkah, serta rencana tindak lanjut pada hari ke-0, 3, 7, dan 14.'],
+  ['Jawab beberapa pertanyaan singkat.', 'Berikan gambaran tentang pemahaman anggota tim terhadap standar, kemampuan, kemauan kerja, dan gaya komunikasinya. Setiap pertanyaan dapat dijawab dengan satu pilihan.'],
+  ['Gunakan panduan percakapannya.', 'Managio menyajikan gambaran situasi, hal yang perlu dihindari, panduan percakapan bertahap, serta rencana tindak lanjut dengan tanggal yang dapat Anda tentukan.'],
 ];
 
 const FEATURES = [
   [<Doc key="i" />, 'Gambaran situasi.', 'Ringkasan kondisi anggota tim dan kemungkinan faktor yang memengaruhi kinerjanya. Ini membantu Anda memahami situasi sebelum menentukan tindakan.'],
   [<Warning key="i" />, 'Hal yang perlu Anda hindari.', 'Tiga respons yang berisiko memperburuk situasi dan sebaiknya dihindari saat berbicara dengan anggota tim.'],
-  [<Chat key="i" />, 'Naskah percakapan enam langkah.', 'Panduan dari pembuka hingga penutup. Pilihan kalimat disesuaikan dengan gaya komunikasi anggota tim: tegas dan langsung, ramah dan ekspresif, tenang dan stabil, atau teliti dan terstruktur.'],
-  [<Calendar key="i" />, 'Rencana tindak lanjut.', 'Langkah yang perlu dilakukan pada hari ke-0, 3, 7, dan 14. Anda dapat menyesuaikan tanggal pelaksanaannya dengan kondisi pekerjaan.'],
+  [<Chat key="i" />, 'Panduan percakapan bertahap.', 'Panduan dari pembuka hingga penutup. Gaya komunikasi anggota tim (tegas dan langsung, ramah dan ekspresif, tenang dan stabil, atau teliti dan terstruktur) digunakan untuk menyesuaikan cara penyampaian pada bagian-bagian naskah yang relevan.'],
+  [<Calendar key="i" />, 'Rencana tindak lanjut.', 'Langkah-langkah setelah percakapan, dengan tanggal yang dapat Anda tentukan sesuai kondisi pekerjaan.'],
   [<Play key="i" />, 'Poin Kunci.', 'Ringkasan singkat berisi hal-hal penting yang dapat Anda buka sebagai pengingat saat melakukan percakapan.'],
 ];
 
@@ -91,7 +91,7 @@ export default function Landing() {
                       <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Contoh kalimat untuk memulai percakapan</span>
                       <p className="lp-quote">{PICKS[sel][1]}</p>
                     </div>
-                    <span className="small muted">Ini adalah contoh kalimat pembuka. Setelah menjawab pertanyaan singkat, Anda akan mendapatkan panduan lengkap yang terdiri dari enam langkah dan disesuaikan dengan situasi serta gaya komunikasi anggota tim.</span>
+                    <span className="small muted">Ini adalah contoh kalimat pembuka. Setelah menjawab pertanyaan singkat, Anda akan mendapatkan panduan percakapan bertahap yang disesuaikan dengan situasi serta gaya komunikasi anggota tim.</span>
                     {!showForm && (
                       <>
                         <button type="button" className="btn sos pulse" onClick={() => setShowForm(true)}><Lifebuoy size={20} />Lihat panduan percakapan gratis</button>
@@ -171,7 +171,7 @@ export default function Landing() {
           <h2 className="h1">{PRICE_LABEL} sekali bayar, untuk selamanya</h2>
           <p className="body" style={{ color: 'var(--text-2)' }}>Coba kasus pertama Anda tanpa biaya. Jika naskahnya membantu, bayar satu kali dan pakai Managio untuk seluruh anggota tim, kapan pun masalah berikutnya muncul. Tidak ada biaya bulanan, dan semua fitur baru ikut Anda dapatkan.</p>
           <div className="chips">
-            {['Kasus dan anggota tim tanpa batas', 'Naskah untuk 12 situasi dari buku Mengelola Karyawan Bermasalah', 'Semua fitur baru tanpa biaya tambahan'].map((t) => <span key={t} className="chip on-tint wrap">{t}</span>)}
+            {['Kasus dan anggota tim tanpa batas', 'Naskah untuk berbagai situasi kerja, termasuk kasus-kasus dari buku Mengelola Karyawan Bermasalah', 'Semua fitur baru tanpa biaya tambahan'].map((t) => <span key={t} className="chip on-tint wrap">{t}</span>)}
           </div>
           <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
             <a href="#pilih" className="btn" style={{ textDecoration: 'none', padding: '0 28px' }} onClick={toPick}>Coba kasus pertama gratis</a>
@@ -189,7 +189,7 @@ export default function Landing() {
               </div>
               <span style={{ fontSize: '.9375rem', lineHeight: 1.45 }}>Managio dikembangkan oleh Rono Jatmiko, lulusan Psikologi Universitas Indonesia, dengan pengalaman lebih dari 16 tahun di bidang konsultasi manajemen dan pengembangan kepemimpinan. Ia pernah menjabat sebagai Head of Learning &amp; Development di EY Indonesia.</span>
             </div>
-            <span className="small muted">Panduan Managio mengacu pada Skill/Will Matrix dari Max Landsberg, model DISC yang dikembangkan berdasarkan karya William Moulton Marston, serta Behavior Engineering Model dari Thomas Gilbert. Hasil yang diberikan merupakan panduan awal. Gunakan percakapan langsung untuk memeriksa kondisi sebenarnya dan memahami kebutuhan anggota tim.</span>
+            <span className="small muted">Panduan Managio mengacu pada Skill/Will Matrix dari Max Landsberg dan Behavior Engineering Model dari Thomas Gilbert. Empat pilihan gaya komunikasinya terinspirasi dari pengelompokan perilaku dalam model DISC, dan Managio tidak melakukan asesmen DISC. Hasil yang diberikan merupakan panduan awal. Gunakan percakapan langsung untuk memeriksa kondisi sebenarnya dan memahami kebutuhan anggota tim.</span>
           </section>
         </div>
 

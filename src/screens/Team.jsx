@@ -97,7 +97,7 @@ export function Team({ app }) {
           <span className="sos-ico"><Lifebuoy size={24} /></span>
           <h2 id="sos-title" className="h2" style={{ color: '#fff' }}>Ada anggota tim yang sedang bermasalah?</h2>
         </div>
-        <p>{list.length === 0 ? 'Jawab lima pertanyaan singkat dan Anda mendapat naskah percakapan yang siap dipakai. Anda tidak perlu mengisi data siapa pun lebih dulu.' : 'Jawab lima pertanyaan singkat dan dapatkan naskah percakapan yang siap dipakai.'}</p>
+        <p>{list.length === 0 ? 'Jawab beberapa pertanyaan singkat dan Anda mendapat naskah percakapan yang siap dipakai. Anda tidak perlu mengisi data siapa pun lebih dulu.' : 'Jawab beberapa pertanyaan singkat dan dapatkan naskah percakapan yang siap dipakai.'}</p>
         <button className="btn sos pulse" onClick={app.startRescue}><Lifebuoy size={20} />Butuh naskah sekarang</button>
       </section>
       <button className="sos-link" onClick={() => app.startSession('perform')}>Kembangkan potensi anggota tim yang kinerjanya sudah baik</button>
@@ -303,7 +303,7 @@ export function AddMember({ app }) {
       <BackButton onClick={() => app.go(app.addStart ? 'picker' : 'team')} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h1 className="h1">Tambah anggota tim</h1>
-        <p className="body muted" style={{ fontSize: '.9375rem' }}>Nama dan jabatan saja. Data ini hanya tersimpan di perangkat Anda selama uji coba.</p>
+        <p className="body muted" style={{ fontSize: '.9375rem' }}>Nama dan jabatan saja. Data ini tersimpan di perangkat Anda dan akan tersinkron ke akun setelah Anda masuk dengan email.</p>
       </div>
       <label className="field">Nama<input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Budi Santoso" required /></label>
       <label className="field">Jabatan<input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Contoh: Staf Operasional" /></label>

@@ -87,6 +87,33 @@ const BOOK = {
       'Kesepakatan dan tindak lanjut: Tuliskan aturan komunikasi yang disepakati, kirimkan kepada kedua pihak, lalu jadwalkan check-in setelah dua minggu.',
     ],
   },
+  bab10: {
+    chapter: 'Bab 10', title: 'Merobohkan Tembok Ego Sektoral Antarunit Kerja', formalAlready: true,
+    lines: [
+      'Pembuka: “Kedua tim sudah bekerja keras, tetapi hasilnya saling merugikan. Saya ingin kita melihat di mana KPI kedua tim saling bertabrakan.”',
+      'Pertanyaan: “Apa yang paling menghambat tim Anda saat bekerja sama dengan tim [nama]?” dan “Satu ukuran keberhasilan apa yang bisa kita kejar bersama?”',
+      'Kesepakatan: “Kita tetapkan Super-KPI [ukuran bersama] dan SLA internal [kesepakatan waktu atau proses].”',
+      'Tindak lanjut: Tinjau Super-KPI di rapat bulanan dan rayakan kemenangan kolaborasi pertama secara terbuka.',
+    ],
+  },
+  bab11personal: {
+    chapter: 'Bab 11', title: 'Karyawan yang Penuh Drama Pribadi',
+    lines: [
+      'Empati: “Saya ikut sedih mendengar kesulitan yang kamu alami.”',
+      'Batas: “Sebagai atasan, tanggung jawab saya adalah memastikan pekerjaanmu tetap berjalan. Jika masalah ini terus memengaruhi kehadiranmu, saya harus memperlakukannya sebagai masalah disiplin dan kinerja.”',
+      'Bantuan: Jika perusahaan memiliki layanan konseling atau Employee Assistance Program, arahkan karyawan ke sana.',
+      'Tindak lanjut: Jika masalah pribadinya mengganggu pekerjaan, masukkan ia ke dalam PIP singkat seperti di Bab 8 yang berfokus pada output dan kehadiran.',
+    ],
+  },
+  bab11politics: {
+    chapter: 'Bab 11', title: 'Ketika Karyawan Mulai Berpolitik dan Membentuk Kubu',
+    lines: [
+      'Identifikasi: Perhatikan siapa yang paling sering menyebarkan kabar burung dan siapa yang paling gigih memengaruhi rekan kerjanya.',
+      'Transparansi: Buat keputusan tentang kenaikan gaji, promosi, dan proyek baru setransparan dan seobjektif mungkin.',
+      'Konfrontasi: Bicaralah empat mata dengan pemimpin kubu tersebut dengan data tentang perilaku yang mengganggu tim.',
+      'Tindak lanjut: Jika memungkinkan, pindahkan anggota kubu yang paling berpengaruh ke proyek atau unit yang berbeda.',
+    ],
+  },
   bab11: {
     chapter: 'Bab 11', title: 'Menangani Karyawan yang Sering Mengeluh, Penuh Drama, dan Berpolitik',
     lines: [
@@ -156,12 +183,18 @@ export const SITUATIONS = [
   { id: 'genz', label: 'Anggota tim muda yang sulit mengikuti aturan atau cara kerja tim', problem: 2, phrase: 'cara mengikuti aturan dan cara kerja tim', short: 'sulit mengikuti aturan', book: BOOK.bab3 },
   { id: 'senior', label: 'Anggota tim senior yang menolak cara kerja baru', problem: 2, phrase: 'kesediaan menjalankan cara kerja yang baru', short: 'menolak perubahan', book: BOOK.bab4, address: 'senior' },
   { id: 'toxic', label: 'Hasil kerjanya bagus, tetapi sikapnya merusak suasana tim', problem: 2, phrase: 'sikap dan cara berinteraksi dengan rekan kerja', short: 'sikap merusak suasana tim', book: BOOK.bab5, hrd: true },
-  { id: 'complain', label: 'Sering mengeluh, membawa drama, atau membentuk kubu', problem: 2, phrase: 'kebiasaan mengeluh dan cara menyampaikan masalah', short: 'sering mengeluh', book: BOOK.bab11 },
-  { id: 'mismatch', label: 'Laporan dan klaimnya tidak sesuai dengan data', problem: 3, phrase: 'kesesuaian laporan kerja dengan data', short: 'laporan tidak sesuai data', book: BOOK.bab12, hrd: true },
-  { id: 'dishonest', label: 'Ada dugaan ketidakjujuran dalam laporan atau transaksi', problem: 4, phrase: 'dugaan ketidakjujuran', short: 'dugaan tidak jujur', book: BOOK.bab7, hrd: true, investigate: true },
+  { id: 'complain', label: 'Sering mengeluh tanpa menawarkan solusi', problem: 2, phrase: 'kebiasaan mengeluh dan cara menyampaikan masalah', short: 'sering mengeluh tanpa solusi', book: BOOK.bab11 },
+  { id: 'personal', label: 'Masalah pribadinya mulai mengganggu pekerjaan', problem: 1, phrase: 'kehadiran dan hasil kerja yang terganggu masalah pribadi', short: 'masalah pribadi mengganggu pekerjaan', book: BOOK.bab11personal },
+  { id: 'politics', label: 'Membentuk kubu atau menyebarkan kabar yang memecah tim', problem: 2, phrase: 'perilaku yang memecah tim', short: 'membentuk kubu', book: BOOK.bab11politics, hrd: true },
+  { id: 'mismatch', label: 'Klaim capaiannya tidak sesuai data', problem: 3, phrase: 'kesesuaian laporan kerja dengan data', short: 'klaim capaian tidak sesuai data', book: BOOK.bab12, hrd: true },
+  { id: 'dishonest', label: 'Ada dugaan ketidakjujuran dalam laporan atau transaksi', problem: 4, phrase: 'dugaan ketidakjujuran', short: 'dugaan tidak jujur', book: BOOK.bab7, hrd: true, investigate: true, skipTaps: true },
+  // Bab 10 is about how two units are measured, so it skips the questions about one person
+  { id: 'silo', label: 'Dua tim atau unit kerja saling menyalahkan dan sulit bekerja sama', problem: 5, phrase: 'kerja sama antarunit', short: 'ego sektoral antarunit', book: BOOK.bab10, crossunit: true, skipTaps: true },
 ];
 export const OTHER = { id: 'other', label: 'Lainnya' };
 export const isInvestigation = (id) => Boolean(SITUATIONS.find((s) => s.id === id)?.investigate);
+// Situations that skip the four questions about one person (Bab 7 investigation, Bab 10 cross-unit)
+export const skipsTaps = (id) => Boolean(SITUATIONS.find((s) => s.id === id)?.skipTaps);
 
 // Deep links from the ebook: /?kasus=<key>&src=ebook opens that case straight away
 export const KASUS = {
@@ -174,6 +207,9 @@ export const KASUS = {
   'sering-mengeluh': 'complain',
   'muka-dua': 'mismatch',
   'konflik-dua-orang': 'conflict',
+  'ego-sektoral': 'silo',
+  'masalah-pribadi': 'personal',
+  'politik-kantor': 'politics',
 };
 export const SRC_KEY = 'managio.src.v1';
 // Reads ?kasus= and ?src= once, keeps them in this browser, then removes them from the address bar
@@ -205,10 +241,10 @@ export const situationOf = (id) => SITUATIONS.find((s) => s.id === id) ?? SITUAT
 
 // Four diagnostic taps, in the order Rono designed them
 export const RESCUE_QUESTIONS = [
-  { key: 'clarity', q: 'Apakah ia sudah paham persis standar kinerja yang Anda harapkan?', short: 'Pemahaman standar', o: ['Sudah paham', 'Baru sebagian', 'Belum paham'] },
-  { key: 'skill', q: 'Apakah ia sudah memiliki keahlian yang cukup untuk pekerjaannya?', short: 'Keahlian', o: ['Sudah cukup', 'Baru sebagian', 'Belum cukup'] },
-  { key: 'will', q: 'Bagaimana sikapnya di tempat kerja?', short: 'Sikap kerja', o: ['Bersungguh-sungguh', 'Biasa saja, kadang antusias kadang tidak', 'Acuh dan cenderung menghindar'] },
-  { key: 'disc', q: 'Bagaimana karakternya secara umum?', short: 'Karakter', o: ['Tegas dan langsung ke inti', 'Ramah, ekspresif, dan suka mengobrol', 'Tenang, sabar, dan menghindari konflik', 'Teliti, analitis, dan suka data'] },
+  { key: 'clarity', q: 'Apakah ia sudah memahami standar yang Anda harapkan dalam situasi ini?', short: 'Pemahaman standar', o: ['Sudah paham', 'Baru sebagian', 'Belum paham'] },
+  { key: 'skill', q: 'Apakah ia sudah memiliki kemampuan yang dibutuhkan untuk memenuhi harapan tersebut?', short: 'Kemampuan', o: ['Sudah cukup', 'Baru sebagian', 'Belum cukup'] },
+  { key: 'will', q: 'Bagaimana kemauan dan semangatnya dalam menjalankan pekerjaan?', short: 'Kemauan kerja', o: ['Bersungguh-sungguh', 'Biasa saja, kadang antusias kadang tidak', 'Acuh dan cenderung menghindar'] },
+  { key: 'disc', q: 'Bagaimana gaya komunikasinya saat bekerja?', short: 'Gaya komunikasi', o: ['Tegas dan langsung ke inti', 'Ramah, ekspresif, dan suka mengobrol', 'Tenang, sabar, dan menghindari konflik', 'Teliti, analitis, dan suka data'] },
 ];
 
 // Extra questions used by the fit check. Each answer adds a note to the result (DRAFT wording).
@@ -260,7 +296,10 @@ const EXTRA_ORDER = {
   toxic: ['history', 'pattern'],
   complain: ['pattern', 'history'],
   mismatch: ['history', 'support'],
+  personal: ['history', 'support'],
+  politics: ['history', 'pattern'],
   dishonest: [], // an investigation has no extra questions: a script that does not fit goes to Rono
+  silo: [],
 };
 export const MAX_EXTRA_ROUNDS = 2;
 export const nextExtra = (rescue) => {
@@ -288,7 +327,7 @@ export function toEngineAnswers(rescue) {
 export function rescueEvidence(rescue) {
   const s = situationOf(rescue.situation);
   const rows = [{ label: 'Masalah utama', value: s.label }];
-  if (s.investigate) return rows;
+  if (s.skipTaps) return rows;
   RESCUE_QUESTIONS.forEach((q, i) => rows.push({ label: q.short, value: q.o[rescue.answers[i]] }));
   Object.entries(rescue.extras ?? {}).forEach(([k, v]) => rows.push({ label: 'Tambahan', value: `${EXTRA_QUESTIONS[k].q} ${EXTRA_QUESTIONS[k].o[v]}` }));
   return rows;
@@ -300,7 +339,7 @@ export function rescueNotes(rescue) {
   const s = situationOf(rescue.situation);
   if (s.tip) notes.push(s.tip);
   Object.entries(rescue.extras ?? {}).forEach(([k, v]) => { const n = EXTRA_QUESTIONS[k].notes[v]; if (n) notes.push(n); });
-  if (s.book && s.investigate) notes.push(bookNote(s.book)); // other chapters show in the script's "Versi buku" tab
+  if (s.book && s.skipTaps) notes.push(bookNote(s.book)); // other chapters show in the script's "Versi buku" tab
   if (s.hrd) notes.push(HRD_NOTE);
   return notes;
 }
@@ -316,7 +355,7 @@ function bookNote(b) {
 // Case summary for a human follow-up. It never contains a team member's name.
 export function rescueSummary(rescue) {
   const lines = [`Situasi: ${situationOf(rescue.situation).label}`];
-  if (situationOf(rescue.situation).investigate) return lines.join('\n');
+  if (situationOf(rescue.situation).skipTaps) return lines.join('\n');
   RESCUE_QUESTIONS.forEach((q, i) => lines.push(`${q.short}: ${q.o[rescue.answers[i]]}`));
   Object.entries(rescue.extras ?? {}).forEach(([k, v]) => lines.push(`${EXTRA_QUESTIONS[k].q} ${EXTRA_QUESTIONS[k].o[v]}`));
   return lines.join('\n');

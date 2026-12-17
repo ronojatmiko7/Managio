@@ -11,10 +11,11 @@ const STYLES = [
 
 // Index 4 = suspected dishonesty: handled as an investigation, never as a coaching conversation
 export const INVESTIGATION = 4;
+export const CROSSUNIT = 5; // Bab 10: two units, no diagnosis of one person
 import { situationOverride, CAUSE_SHORT } from './situationScripts.js';
 
-const PROBLEM = ['pencapaian target', 'kedisiplinan, terutama soal jam kerja dan kehadiran', 'sikap dan semangat kerja', 'kualitas hasil kerja', 'dugaan ketidakjujuran'];
-const PROBLEM_SHORT = ['target tidak tercapai', 'disiplin', 'sikap dan semangat', 'kualitas kerja', 'dugaan tidak jujur'];
+const PROBLEM = ['pencapaian target', 'kedisiplinan, terutama soal jam kerja dan kehadiran', 'sikap dan semangat kerja', 'kualitas hasil kerja', 'dugaan ketidakjujuran', 'kerja sama antarunit'];
+const PROBLEM_SHORT = ['target tidak tercapai', 'disiplin', 'sikap dan semangat', 'kualitas kerja', 'dugaan tidak jujur', 'ego sektoral antarunit'];
 const STRENGTH = ['selalu mencapai bahkan melewati target', 'bisa diandalkan untuk tugas sulit', 'sering membantu rekan lain', 'punya ide perbaikan yang berguna'];
 const DESIRE = ['tantangan baru', 'pengakuan', 'keleluasaan mengatur cara kerjanya', 'kepastian karier dan penghasilan'];
 
@@ -54,6 +55,9 @@ export function diagnose(type, a) {
     if (key !== 'recognize' && recognize) flags.push('Jarang diapresiasi');
     if (key !== 'retain' && a[3] === 1) flags.push('Mulai gelisah');
     return { type, key, ...meta, style, flags };
+  }
+  if (a[0] === CROSSUNIT) {
+    return { type, key: 'crossunit', label: 'KPI kedua unit perlu diselaraskan', status: 'problem', style, flags: [], problem: a[0] };
   }
   if (a[0] === INVESTIGATION) {
     return { type, key: 'investigate', label: 'Perlu diklarifikasi berdasarkan bukti bersama HRD', status: 'problem', style, flags: [], problem: a[0] };
@@ -171,6 +175,23 @@ const UNDER = {
   },
 };
 
+// Book, Bab 10. A meeting with the heads of both units; the script follows the book's Lampiran and always uses "Anda".
+UNDER.crossunit = {
+  avoid: ['Mencari siapa yang salah di antara kedua tim.', 'Meminta salah satu tim mengalah tanpa mengubah cara kedua tim diukur.', 'Memakai kalimat yang menyalahkan unit, seperti “Tim [nama] tidak mau membantu.”'],
+  title: 'Satukan kedua tim di bawah satu ukuran keberhasilan.',
+  diagnosis: 'Ego sektoral biasanya masalah desain sistem. Setiap tim mengejar KPI-nya sendiri, sehingga capaian satu tim bisa merugikan tim lain. Bandingkan KPI kedua tim, temukan titik benturannya, lalu sepakati satu Super-KPI, SLA internal, penanggung jawab, dan tanggal tinjauan yang mengikat keduanya.',
+  script: [
+    ['Persiapan', 'Sebelum bertemu, tuliskan KPI kedua tim: [KPI tim pertama] dan [KPI tim kedua]. Tandai titik di mana capaian satu tim merugikan tim lainnya, misalnya [contoh benturan].'],
+    ['Pembuka', '“Kedua tim sudah bekerja keras, tetapi hasilnya saling merugikan. Saya ingin kita melihat di mana KPI kedua tim saling bertabrakan.”'],
+    ['Kejadian', '“Pada [tanggal atau nama proyek], [kejadian, misalnya pengiriman tertunda satu minggu]. Akibatnya, [dampak pada pelanggan atau perusahaan].”'],
+    ['Pertanyaan', '“Apa yang paling menghambat tim Anda saat bekerja sama dengan tim [nama tim lain]?” Setelah kedua pihak menjawab, lanjutkan dengan “Satu ukuran keberhasilan apa yang bisa kita kejar bersama?”'],
+    ['Kesepakatan', '“Kita tetapkan Super-KPI [ukuran bersama] dan SLA internal [kesepakatan waktu atau proses]. Penanggung jawabnya [nama], dan kita tinjau bersama pada [tanggal].”'],
+    ['Penutup', '“Pesaing kita ada di luar perusahaan. Mulai bulan ini, rapat bulanan membahas Super-KPI ini lebih dulu, dan kemenangan bersama akan kita rayakan secara terbuka.”'],
+  ],
+  plan: ['Bandingkan KPI kedua tim dan tandai titik benturannya sebelum pertemuan.', 'Pertemukan kedua pimpinan tim, lalu sepakati Super-KPI, SLA internal, dan penanggung jawabnya.', 'Jalankan job shadowing atau bentuk tim proyek gabungan untuk masalah yang paling mendesak.', 'Tinjau Super-KPI di rapat bulanan dan rayakan kemenangan kolaborasi pertama secara terbuka.'],
+  cues: [['Buka', 'Akui kerja keras kedua tim, lalu ajak mereka melihat benturan KPI bersama.'], ['Kejadian', 'Sebutkan satu kejadian dan dampaknya pada pelanggan tanpa menyalahkan salah satu tim.'], ['Tanya', 'Tanyakan hambatan terbesar setiap tim, lalu cari satu ukuran keberhasilan bersama.'], ['Sepakati', 'Tetapkan Super-KPI, SLA internal, penanggung jawab, dan tanggal tinjauan.'], ['Tutup', 'Pakai bahasa “kita” dan jadwalkan tinjauan bulanan.']],
+};
+
 const PERFORM = {
   retain: {
     avoid: ["Langsung menawarkan kenaikan gaji sebelum menggali penyebabnya.", "Menunggu sampai ia menyerahkan surat resign.", "Menjanjikan hal yang tidak bisa Anda perjuangkan."],
@@ -268,8 +289,10 @@ export function buildCase(member, formal) {
   const isUnder = kase.type === 'under';
   const t = isUnder ? UNDER[d.key] : PERFORM[d.key];
   const investigate = d.key === 'investigate';
+  const crossunit = d.key === 'crossunit';
+  const special = investigate || crossunit; // fixed book scripts: no style, no situation override
   // The book's substance for this situation (facts, questions, pushback, agreement); the cause sets the structure
-  const ov = isUnder && sit && !investigate ? situationOverride(sit.id, d.key) : null;
+  const ov = isUnder && sit && !special ? situationOverride(sit.id, d.key) : null;
 
   const obstacle = isUnder
     ? [d.clarity && 'Standar kerja yang diharapkan mungkin belum dijelaskan atau dipahami sepenuhnya.', d.environment && 'Peralatan, waktu, atau dukungan yang dibutuhkan mungkin belum tersedia secara memadai.'].filter(Boolean).join(' ') || 'Penyebab hambatan belum diketahui. Tanyakan langsung apa yang membuat pekerjaan sulit diselesaikan.'
@@ -289,7 +312,7 @@ export function buildCase(member, formal) {
   // Dates are chosen by the manager. Example members keep sample dates so the demo reads naturally.
   // Opening, facts or appreciation, and closing follow the person's work style (question 7)
   const si = Math.min(Math.max(kase.answers?.[6] ?? 0, 0), 3);
-  const S = STYLE_SCRIPTS[d.key] ?? {};
+  const S = special ? {} : STYLE_SCRIPTS[d.key] ?? {};
   const baseScript = t.script.flatMap(([title, text]) => {
     if (!ov) return [[title, text]];
     if (title === 'Pertanyaan' && ov.ask) return [[title, ov.ask]];
@@ -302,7 +325,7 @@ export function buildCase(member, formal) {
     if (title === 'Penutup' && ov?.close) return [title, ov.close];
     if (title === 'Pembuka' && S.open) return [title, S.open[si]];
     if (title === 'Penutup' && S.close) return [title, S.close[si]];
-    if (title === 'Fakta') return [title, `${FACTS_STYLE[si]} ${text}`];
+    if (title === 'Fakta' && !special) return [title, `${FACTS_STYLE[si]} ${text}`];
     if (title === 'Apresiasi' && S.appreciation) return [title, S.appreciation[si]];
     return [title, text];
   });
@@ -311,7 +334,7 @@ export function buildCase(member, formal) {
     if (ov && label === 'Sepakati' && ov.cueAgree) return [label, ov.cueAgree];
     if (i === 0 && ov?.cueOpen) return [label, ov.cueOpen];
     if (i === 0 && S.cueOpen) return [label, S.cueOpen[si]];
-    if (i === 1 && !investigate) return [label, `${text} ${isUnder ? FACTS_CUE_STYLE[si] : APPRECIATION_CUE_STYLE[si]}`];
+    if (i === 1 && !special) return [label, `${text} ${isUnder ? FACTS_CUE_STYLE[si] : APPRECIATION_CUE_STYLE[si]}`];
     return [label, text];
   });
   const offsets = t.offsets ?? [0, 3, 7, 14];
@@ -327,9 +350,11 @@ export function buildCase(member, formal) {
   });
 
   const why = investigate
-    ? 'Dugaan ketidakjujuran ditangani dengan proses klarifikasi yang sama untuk siapa pun. Karena itu, Managio tidak menanyakan keahlian, sikap, atau karakternya, dan naskahnya selalu memakai sapaan “Anda”.'
+    ? 'Dugaan ketidakjujuran ditangani dengan proses klarifikasi yang sama untuk siapa pun. Karena itu, Managio tidak menanyakan kemampuan, kemauan, atau gaya komunikasinya, dan naskahnya selalu memakai sapaan “Anda”.'
+    : crossunit
+    ? 'Ego sektoral berasal dari cara kedua tim diukur. Karena itu, Managio tidak menilai satu orang, dan naskahnya membantu Anda mempertemukan kedua pimpinan tim.'
     : rescue
-    ? `Gambaran ini berasal dari jawaban Anda tentang pemahaman standar, keahlian, dan sikap kerjanya. ${d.key === 'unclear' ? 'Karena standarnya belum pernah dijelaskan dengan jelas, bagian itu diselesaikan lebih dulu sebelum Anda menilai kemauan atau keahliannya.' : ''} Karena karakternya ${d.style.name}, ${d.style.tip}.`.replace('  ', ' ')
+    ? `Gambaran ini berasal dari jawaban Anda tentang pemahaman standar, kemampuan, dan kemauan kerjanya. ${d.key === 'unclear' ? 'Karena standarnya belum pernah dijelaskan dengan jelas, bagian itu diselesaikan lebih dulu sebelum Anda menilai kemauan atau kemampuannya.' : ''} Karena gaya komunikasinya ${d.style.name}, ${d.style.tip}.`.replace('  ', ' ')
     : isUnder
     ? `Jawaban pertanyaan 2 menunjukkan ${d.skill ? 'ia pernah berhasil melakukannya' : 'ia jarang atau belum pernah berhasil melakukannya'}. Jawaban pertanyaan 5 dan 6 menunjukkan ${d.will ? 'energi dan sikap yang baik' : 'energi atau sikap yang sedang turun'}.${d.clarity || d.environment ? ' Pertanyaan 3 dan 4 menunjukkan ada hambatan yang perlu Anda bereskan.' : ''} Karena gaya kerjanya ${d.style.name}, ${d.style.tip}.`
     : `Jawaban Anda soal kegelisahan, apresiasi, dan beban kerja menentukan fokus sesi ini. Yang paling ia inginkan menurut Anda adalah ${DESIRE[kase.answers[4]]}. Karena gaya kerjanya ${d.style.name}, ${d.style.tip}.`;
@@ -346,6 +371,8 @@ export function buildCase(member, formal) {
     evidence,
     meaning: investigate
       ? 'Ini masalah integritas. Kumpulkan bukti dan libatkan HRD sebelum Anda berbicara dengannya.'
+      : crossunit
+      ? 'Kedua tim mungkin sama-sama bekerja keras, tetapi diukur dengan target yang saling bertabrakan.'
       : isUnder
       ? { unclear: 'Ia mungkin belum tahu persis standar yang Anda harapkan. Jelaskan standarnya lebih dulu sebelum menilai kemauan atau keahliannya.', blocked: 'Kemampuan dan kemauannya terlihat, tetapi mungkin ada hambatan yang perlu diatasi.', unwilling: 'Kemampuannya terlihat, tetapi alasan di balik perubahan hasil kerjanya perlu digali.', untrained: 'Ia tampak mau berusaha, tetapi mungkin masih membutuhkan arahan atau latihan.', both: 'Ia mungkin membutuhkan arahan yang lebih jelas dan dukungan bertahap.' }[d.key]
       : { retain: 'Ada tanda bahwa ia mungkin sedang mempertimbangkan peluang lain. Tanyakan langsung apa yang ia pikirkan.', burnout: 'Beban kerjanya mungkin terlalu berat dan perlu ditinjau bersama.', recognize: 'Kontribusinya perlu diapresiasi secara lebih spesifik.', grow: 'Ia mungkin siap membahas peluang pengembangan berikutnya.' }[d.key],
@@ -355,25 +382,29 @@ export function buildCase(member, formal) {
     title: fill(t.title, true),
     diagnosis: fill(t.diagnosis, true),
     why,
-    chips: investigate ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`, 'Libatkan HRD'] : [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
+    chips: investigate ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`, 'Libatkan HRD'] : crossunit ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`, 'Super-KPI'] : [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
     script: styledScript.map(([title, text]) => ({ title, text: fill(text) })),
-    tailor: ov ? `Disusun untuk ${who}: ${sit.short}, ${CAUSE_SHORT[d.key] ?? d.label.toLowerCase()}, dan karakternya ${d.style.name}. Kuncinya, ${d.style.tip}.` : null,
-    bookScript: isUnder && sit?.book && !investigate ? bookParts(sit.book) : null,
-    styleNote: investigate ? 'Naskah ini berasal dari Bab 7 buku Panduan Lengkap Mengelola Karyawan Bermasalah. Jalankan wawancara bersama minimal dua perwakilan manajemen atau HRD.' : `Naskah ini sudah disesuaikan dengan gaya kerja ${who} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
+    tailor: ov ? `Disusun untuk ${who} berdasarkan situasinya (${sit.short}), kemungkinan penyebabnya (${CAUSE_SHORT[d.key] ?? d.label.toLowerCase()}), dan gaya komunikasinya (${d.style.name}). Kuncinya, ${d.style.tip}.` : null,
+    bookScript: isUnder && sit?.book && !special ? bookParts(sit.book) : null,
+    styleNote: investigate ? 'Naskah ini berasal dari Bab 7 buku Panduan Lengkap Mengelola Karyawan Bermasalah. Jalankan wawancara bersama minimal dua perwakilan manajemen atau HRD.' : crossunit ? 'Naskah ini berasal dari Bab 10 buku Panduan Lengkap Mengelola Karyawan Bermasalah. Pertemukan kedua pimpinan tim dalam satu ruangan.' : `Naskah ini sudah disesuaikan dengan gaya komunikasi ${who} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
     plan,
     cues: styledCues.map(([label, text]) => ({ label, text: fill(text) })),
-    followQ: investigate ? 'Prosesnya sudah selesai?' : isUnder ? 'Sudah membaik?' : 'Masih bersemangat dan terlibat?',
+    followQ: investigate ? 'Prosesnya sudah selesai?' : crossunit ? 'Kedua tim sudah bekerja sama?' : isUnder ? 'Sudah membaik?' : 'Masih bersemangat dan terlibat?',
     followHint: investigate
       ? 'Pastikan keputusan sudah diambil bersama HRD dan disampaikan sesuai peraturan perusahaan.'
+      : crossunit
+      ? 'Bandingkan capaian Super-KPI dan SLA internal dengan kesepakatan di pertemuan.'
       : isUnder
       ? `Bandingkan hasil kerja ${who} dengan hal-hal yang telah disepakati dalam percakapan.`
       : `Perhatikan energi ${who} dan perubahannya sejak percakapan terakhir.`,
-    doneTitle: investigate ? 'Proses klarifikasi selesai.' : isUnder ? `${Who} kembali ke jalur.` : `${Who} tetap terlibat.`,
+    doneTitle: investigate ? 'Proses klarifikasi selesai.' : crossunit ? 'Kedua tim bekerja di bawah satu tujuan.' : isUnder ? `${Who} kembali ke jalur.` : `${Who} tetap terlibat.`,
     doneBody: investigate
       ? 'Simpan catatan wawancara dan keputusan di HRD. Periksa juga apakah sistem pengawasannya perlu diperbaiki.'
+      : crossunit
+      ? 'Tetap tinjau Super-KPI di rapat bulanan, dan rayakan setiap kemenangan bersama secara terbuka.'
       : isUnder
       ? 'Statusnya berubah menjadi sesuai jalur. Cek lagi dalam dua minggu agar perbaikannya bertahan.'
       : 'Jadwalkan sesi berikutnya dalam sebulan agar ia tidak terlupakan.',
-    sessionLabel: investigate ? 'Klarifikasi: dugaan tidak jujur' : isUnder ? `Sesi perbaikan: ${sit?.short ?? PROBLEM_SHORT[d.problem]}` : 'Sesi pengembangan: kinerja bagus',
+    sessionLabel: investigate ? 'Klarifikasi: dugaan tidak jujur' : crossunit ? 'Pertemuan lintas unit: ego sektoral' : isUnder ? `Sesi perbaikan: ${sit?.short ?? PROBLEM_SHORT[d.problem]}` : 'Sesi pengembangan: kinerja bagus',
   };
 }

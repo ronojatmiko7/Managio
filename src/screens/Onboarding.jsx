@@ -118,7 +118,7 @@ export function AuthLayout({ children }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }}>
           <h1 style={{ margin: 0, fontSize: '2.75rem', lineHeight: '3.2rem', fontWeight: 700, letterSpacing: -0.6 }}>Tingkatkan kinerja tim Anda dengan metode yang tepat</h1>
           <p className="body" style={{ fontSize: '1.125rem', lineHeight: 1.6, color: 'var(--text-2)' }}>
-            Untuk anggota tim yang kinerjanya menurun maupun yang perform, Managio membantu Anda memahami situasi, menyiapkan percakapan, dan menentukan langkah berikutnya dalam waktu singkat.
+            Untuk anggota tim yang kinerjanya menurun maupun yang ingin terus perform, Managio membantu Anda memahami situasi, menyiapkan percakapan, dan menentukan langkah berikutnya dalam waktu singkat.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>

@@ -179,12 +179,13 @@ export function Result({ app }) {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
   };
   const isUnder = c.type === 'under';
+  const crossunit = c.key === 'crossunit'; // Bab 10: two units, no single person
 
   return (
     <div className="screen" style={{ gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <BackButton label="Kembali ke tim" onClick={() => app.go('team')} />
-        <span className="small strong muted">Hasil untuk {first}</span>
+        <span className="small strong muted">{crossunit ? 'Hasil untuk kasus lintas unit' : `Hasil untuk ${first}`}</span>
         <span style={{ width: 44 }} />
       </div>
       <Stepper kase={m.case} screen="result" />
@@ -193,8 +194,8 @@ export function Result({ app }) {
         <div className="tint span-all" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 20, padding: 20, background: isUnder ? 'var(--primary-tint)' : 'var(--good-tint)' }}>
           <span className="chip on-tint wrap" style={{ alignSelf: 'flex-start', fontSize: '.8125rem', color: isUnder ? 'var(--primary-pressed)' : 'var(--good-text)' }}>{c.label}</span>
           <h1 className="h1" style={{ fontSize: '1.375rem', lineHeight: '1.8rem' }}>{c.title}</h1>
-          <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu buka Poin Kunci saat bertemu {first}.</p>
-          {m.rescue && <div style={{ maxWidth: 440 }}><NameField app={app} member={m} /></div>}
+          <p className="body" style={{ color: 'var(--text-2)', fontSize: '.9375rem' }}>{c.meaning} Langkah Anda: siapkan percakapan di bawah, lalu buka Poin Kunci saat bertemu {crossunit ? 'kedua pimpinan tim' : first}.</p>
+          {m.rescue && !crossunit && <div style={{ maxWidth: 440 }}><NameField app={app} member={m} /></div>}
           <div className="row" style={{ maxWidth: 440, marginTop: 4 }}>
             <button className="btn" onClick={app.startLive}><Play />Poin Kunci</button>
             <button className="btn outline" onClick={app.saveCase}>Simpan rencana</button>
@@ -216,7 +217,7 @@ export function Result({ app }) {
           )}
           {version === 'book' && c.bookScript ? (
             <>
-              <div className="soft small" style={{ color: 'var(--text-2)' }}>Naskah dari {c.bookScript.chapter} buku Panduan Lengkap Mengelola Karyawan Bermasalah. Versi ini sama untuk setiap orang. Naskah di tab “Untuk {first}” sudah disesuaikan dengan situasi, penyebab, dan karakternya.</div>
+              <div className="soft small" style={{ color: 'var(--text-2)' }}>Naskah dari {c.bookScript.chapter} buku Panduan Lengkap Mengelola Karyawan Bermasalah. Versi ini sama untuk setiap orang. Naskah di tab “Untuk {first}” sudah disesuaikan dengan situasi, kemungkinan penyebab, dan gaya komunikasinya.</div>
               {c.bookScript.parts.map((s, i) => (
                 <div key={s.title + i} style={{ display: 'flex', gap: 12 }}>
                   <span className="step-num">{i + 1}</span>

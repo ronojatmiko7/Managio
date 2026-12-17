@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EXAMPLE_MEMBERS } from './data.js';
-import { diagnose, INVESTIGATION } from './engine.js';
+import { diagnose, INVESTIGATION, CROSSUNIT } from './engine.js';
 import { PAYWALL_ENABLED } from './config.js';
 import Sidebar from './components/Sidebar.jsx';
 import { Login, Culture, AuthLayout } from './screens/Onboarding.jsx';
@@ -12,7 +12,7 @@ import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
 import { Rescue, RescueQuiz } from './screens/Rescue.jsx';
-import { RESCUE_QUESTIONS, UNNAMED, newRescueMember, updateRescue as applyRescue, captureDeepLink, takePendingSituation, isInvestigation } from './rescue.js';
+import { RESCUE_QUESTIONS, UNNAMED, newRescueMember, updateRescue as applyRescue, captureDeepLink, takePendingSituation, skipsTaps } from './rescue.js';
 import { getTester, saveTester, clearTester, flushQueue, track, firstTime } from './beta.js';
 import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
@@ -43,7 +43,8 @@ const loadRegister = () => { try { return localStorage.getItem(REGISTER_KEY) || 
 const loadTeam = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []; } catch { return []; } };
 const RESOLVED_UNDER = 'Kemampuan dan kemauannya sudah terlihat kembali';
 const RESOLVED_INVESTIGATION = 'Proses klarifikasi sudah selesai';
-const resolvedLabel = (m) => (m.case.answers?.[0] === INVESTIGATION ? RESOLVED_INVESTIGATION : RESOLVED_UNDER);
+const RESOLVED_CROSSUNIT = 'Kedua tim sudah bekerja sama';
+const resolvedLabel = (m) => (m.case.answers?.[0] === INVESTIGATION ? RESOLVED_INVESTIGATION : m.case.answers?.[0] === CROSSUNIT ? RESOLVED_CROSSUNIT : RESOLVED_UNDER);
 // Labels are recomputed from the saved answers, so wording changes reach existing sessions too
 const refreshLabels = (list) => (Array.isArray(list) ? list : []).map((m) => {
   if (!m.case?.answers?.length) return m;
@@ -261,8 +262,8 @@ export default function App() {
     pickRescue: (id) => {
       if (locked()) { toPaywall('pick'); return; }
       track('situation_selected', { situation: id });
-      // Suspected dishonesty skips the four taps: it is handled the same way for everyone
-      if (isInvestigation(id)) { finishRescue({ situation: id, answers: [0, 0, 0, 0], extras: {} }); return; }
+      // Suspected dishonesty (Bab 7) and silos between units (Bab 10) skip the four taps about one person
+      if (skipsTaps(id)) { finishRescue({ situation: id, answers: [0, 0, 0, 0], extras: {} }); return; }
       setRescue({ situation: id, answers: [], extras: {} }); go('rescueQuiz');
     },
     startAfterSignup: () => { const id = takePendingSituation(); if (id) app.pickRescue(id); else app.startRescue(); },
