@@ -85,6 +85,15 @@ Tokens live in `:root` in `src/styles.css`, with a matching dark-mode block that
 - **Spacing:** 4px base. Card padding 20px.
 - **Rules:** one H1 per screen, no cards inside cards, lists of people sit in one grouped container, the Focus Rail appears only for a meaningful message, Live Mode stays dark.
 
+## Custom scripts (Dec 2026)
+
+Positioning for book buyers: "Butuh naskah yang disesuaikan dengan karyawan Anda?". The book gives one fixed script per case; Managio tailors it.
+
+- **Situation sets the substance** (`src/situationScripts.js`, written from the book): the facts line, the questions, the pushback line, extra parts such as "Garis merah", and the agreement, per situation and per root cause. The **root cause** (four taps) still sets the structure, and the **character** (DISC) sets the tone of the opening and closing. Behaviour situations (toxic, conflict, complain, mismatch) use their own opening and closing.
+- **Senior** (Bab 4) is always addressed as "Pak/Bu [nama]" and "Bapak/Ibu".
+- **Result screen**: a "Untuk [nama] / Versi buku" switch, a line explaining why the script reads as it does, brackets the manager fills in place (saved in `case.fills`, also shown in Poin Kunci), and "Salin naskah".
+- Check every combination for leftover placeholders after editing the scripts: build all situations × causes with `buildCase` and search the output for `{you}`, `{name}`, `{facts}`.
+
 ## Paid launch (fixed decision, 16 Dec 2026)
 
 The beta is closed. **Rp299.000 one-time, lifetime access including future features**, sold on Scalev.

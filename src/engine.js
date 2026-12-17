@@ -11,6 +11,8 @@ const STYLES = [
 
 // Index 4 = suspected dishonesty: handled as an investigation, never as a coaching conversation
 export const INVESTIGATION = 4;
+import { situationOverride, CAUSE_SHORT } from './situationScripts.js';
+
 const PROBLEM = ['pencapaian target', 'kedisiplinan, terutama soal jam kerja dan kehadiran', 'sikap dan semangat kerja', 'kualitas hasil kerja', 'dugaan ketidakjujuran'];
 const PROBLEM_SHORT = ['target tidak tercapai', 'disiplin', 'sikap dan semangat', 'kualitas kerja', 'dugaan tidak jujur'];
 const STRENGTH = ['selalu mencapai bahkan melewati target', 'bisa diandalkan untuk tugas sulit', 'sering membantu rekan lain', 'punya ide perbaikan yang berguna'];
@@ -237,27 +239,44 @@ const PERFORM = {
 };
 
 // ── Build everything a screen needs for one member's session ──
+// The book's fixed script, split into its parts ("Pembuka: …")
+function bookParts(book) {
+  return {
+    chapter: book.chapter,
+    title: book.title,
+    parts: book.lines.map((line) => {
+      const i = line.indexOf(': ');
+      return i > 0 && i < 40 ? { title: line.slice(0, i), text: line.slice(i + 2) } : { title: '', text: line };
+    }),
+  };
+}
+
 export function buildCase(member, formal) {
   const kase = member.case;
   const d = diagnose(kase.type, kase.answers);
-  const you = formal ? 'Anda' : 'kamu';
-  const You = formal ? 'Anda' : 'Kamu';
   const unnamed = isUnnamed(member);
   const rescue = member.rescue ?? null;
   const sit = rescue ? situationOf(rescue.situation) : null;
-  const name = unnamed ? '[nama]' : member.name.split(' ')[0]; // inside scripts, a bracket the manager fills in
-  const who = unnamed ? 'anggota tim Anda' : name; // inside explanations
-  const Who = unnamed ? 'Anggota tim Anda' : name;
+  // A senior team member (book, Bab 4) is always addressed as Bapak/Ibu, whatever the app's register
+  const senior = sit?.address === 'senior';
+  const you = senior ? 'Bapak/Ibu' : formal ? 'Anda' : 'kamu';
+  const You = senior ? 'Bapak/Ibu' : formal ? 'Anda' : 'Kamu';
+  const firstName = unnamed ? '[nama]' : member.name.split(' ')[0];
+  const name = senior ? `Pak/Bu ${firstName}` : firstName; // inside scripts, a bracket the manager fills in
+  const who = unnamed ? 'anggota tim Anda' : firstName; // inside explanations
+  const Who = unnamed ? 'Anggota tim Anda' : firstName;
   const isUnder = kase.type === 'under';
   const t = isUnder ? UNDER[d.key] : PERFORM[d.key];
   const investigate = d.key === 'investigate';
+  // The book's substance for this situation (facts, questions, pushback, agreement); the cause sets the structure
+  const ov = isUnder && sit && !investigate ? situationOverride(sit.id, d.key) : null;
 
   const obstacle = isUnder
     ? [d.clarity && 'Standar kerja yang diharapkan mungkin belum dijelaskan atau dipahami sepenuhnya.', d.environment && 'Peralatan, waktu, atau dukungan yang dibutuhkan mungkin belum tersedia secara memadai.'].filter(Boolean).join(' ') || 'Penyebab hambatan belum diketahui. Tanyakan langsung apa yang membuat pekerjaan sulit diselesaikan.'
     : '';
   const problemPhrase = sit?.phrase ?? PROBLEM[d.problem];
   const fill = (s, prose = false) => s
-    .replaceAll('{facts}', member.facts ? member.facts : t.facts ?? '')
+    .replaceAll('{facts}', member.facts ? member.facts : ov?.facts ?? t.facts ?? '')
     .replaceAll('{factsCue}', member.facts ? `Contohnya: “${member.facts}”` : 'Sebutkan dua atau tiga kejadian beserta tanggalnya.')
     .replaceAll('{name}', prose ? Who : name)
     .replaceAll('{problem}', isUnder ? problemPhrase : '')
@@ -271,7 +290,16 @@ export function buildCase(member, formal) {
   // Opening, facts or appreciation, and closing follow the person's work style (question 7)
   const si = Math.min(Math.max(kase.answers?.[6] ?? 0, 0), 3);
   const S = STYLE_SCRIPTS[d.key] ?? {};
-  const styledScript = t.script.map(([title, text]) => {
+  const baseScript = t.script.flatMap(([title, text]) => {
+    if (!ov) return [[title, text]];
+    if (title === 'Pertanyaan' && ov.ask) return [[title, ov.ask]];
+    if (title.startsWith('Jika ') && ov.objection) return [ov.objection];
+    if (title === 'Kesepakatan') return [...(ov.add ? [ov.add] : []), [title, ov.agree ?? text]];
+    return [[title, text]];
+  });
+  const styledScript = baseScript.map(([title, text]) => {
+    if (title === 'Pembuka' && ov?.open) return [title, ov.open];
+    if (title === 'Penutup' && ov?.close) return [title, ov.close];
     if (title === 'Pembuka' && S.open) return [title, S.open[si]];
     if (title === 'Penutup' && S.close) return [title, S.close[si]];
     if (title === 'Fakta') return [title, `${FACTS_STYLE[si]} ${text}`];
@@ -279,6 +307,9 @@ export function buildCase(member, formal) {
     return [title, text];
   });
   const styledCues = t.cues.map(([label, text], i) => {
+    if (ov && label === 'Tanya' && ov.cueAsk) return [label, ov.cueAsk];
+    if (ov && label === 'Sepakati' && ov.cueAgree) return [label, ov.cueAgree];
+    if (i === 0 && ov?.cueOpen) return [label, ov.cueOpen];
     if (i === 0 && S.cueOpen) return [label, S.cueOpen[si]];
     if (i === 1 && !investigate) return [label, `${text} ${isUnder ? FACTS_CUE_STYLE[si] : APPRECIATION_CUE_STYLE[si]}`];
     return [label, text];
@@ -326,6 +357,8 @@ export function buildCase(member, formal) {
     why,
     chips: investigate ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`, 'Libatkan HRD'] : [`Gaya: ${d.style.name}`, ...(isUnder ? [`Masalah: ${sit?.short ?? PROBLEM_SHORT[d.problem]}`] : []), ...d.flags],
     script: styledScript.map(([title, text]) => ({ title, text: fill(text) })),
+    tailor: ov ? `Disusun untuk ${who}: ${sit.short}, ${CAUSE_SHORT[d.key] ?? d.label.toLowerCase()}, dan karakternya ${d.style.name}. Kuncinya, ${d.style.tip}.` : null,
+    bookScript: isUnder && sit?.book && !investigate ? bookParts(sit.book) : null,
     styleNote: investigate ? 'Naskah ini berasal dari Bab 7 buku Panduan Lengkap Mengelola Karyawan Bermasalah. Jalankan wawancara bersama minimal dua perwakilan manajemen atau HRD.' : `Naskah ini sudah disesuaikan dengan gaya kerja ${who} yang ${d.style.name}. Kuncinya, ${d.style.tip}.`,
     plan,
     cues: styledCues.map(([label, text]) => ({ label, text: fill(text) })),

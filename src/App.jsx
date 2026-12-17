@@ -308,6 +308,8 @@ export default function App() {
     },
     deleteMember: (id) => { setMyMembers((ms) => ms.filter((m) => m.id !== id)); go('team'); },
     saveNote: (id, note) => updateMember(id, { note }),
+    // What the manager typed into a [bracket] of the script, kept per case
+    setFill: (key, value) => updateMember(memberId, (m) => ({ case: { ...m.case, fills: { ...(m.case.fills ?? {}), [key]: value } } })),
     resetMyTeam: () => { setMyMembers([]); go('team'); },
 
     // Plan and follow-up
