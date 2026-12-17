@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useMedia, WIDE } from '../useMedia.js';
 import { quizFor } from '../data.js';
 import { buildCase } from '../engine.js';
-import { TESTING_MODE } from '../config.js';
+import { track } from '../beta.js';
 import { Close, CheckCircle, Chevron, ChevronDown, Plus, Play, Circle } from '../components/Icons.jsx';
 import { BackButton, ActionCards } from './Team.jsx';
 import Stepper from '../components/Stepper.jsx';
@@ -121,6 +121,38 @@ export function Quiz({ app }) {
   );
 }
 
+// Brackets in a script are filled in where they stand; [nama] is set with the name field above the script
+const BRACKET = /\[([^\[\]]{1,80})\]/g;
+const fillKey = (title, label, n) => `${title}|${label}|${n}`;
+export function filledText(part, fills = {}) {
+  const seen = {};
+  return part.text.replace(BRACKET, (whole, label) => {
+    seen[label] = (seen[label] ?? 0) + 1;
+    const v = fills[fillKey(part.title, label, seen[label])];
+    return v?.trim() ? v.trim() : whole;
+  });
+}
+function ScriptText({ part, fills, onFill }) {
+  const seen = {};
+  const out = [];
+  let last = 0;
+  part.text.replace(BRACKET, (whole, label, at) => {
+    out.push(part.text.slice(last, at));
+    last = at + whole.length;
+    if (label === 'nama' || !onFill) { out.push(whole); return whole; }
+    seen[label] = (seen[label] ?? 0) + 1;
+    const key = fillKey(part.title, label, seen[label]);
+    const value = fills?.[key] ?? '';
+    out.push(
+      <input key={key} className={`fill-blank${value ? ' filled' : ''}`} value={value} placeholder={label} aria-label={label}
+        size={Math.max(6, Math.min(48, (value || label).length + 1))} onChange={(e) => onFill(key, e.target.value)} />,
+    );
+    return whole;
+  });
+  out.push(part.text.slice(last));
+  return <span style={{ fontSize: '.9375rem', lineHeight: 1.9 }}>{out}</span>;
+}
+
 function Section({ title, open, onToggle, children, className = '' }) {
   return (
     <div className={`card section ${className}`} style={{ boxShadow: 'none' }}>
@@ -134,10 +166,18 @@ export function Result({ app }) {
   const wide = useMedia(WIDE);
   const [open, setOpen] = useState({ script: true, plan: wide });
   const [why, setWhy] = useState(false);
+  const [version, setVersion] = useState('mine'); // mine | book
+  const [copied, setCopied] = useState(false);
   const toggle = (k) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const m = app.member;
   const c = buildCase(m, app.formal);
   const first = firstName(m);
+  const fills = m.case.fills ?? {};
+  const editable = !m.example;
+  const copyScript = async () => {
+    const text = c.script.map((s) => `${s.title}\n${filledText(s, fills)}`).join('\n\n');
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
+  };
   const isUnder = c.type === 'under';
 
   return (
@@ -167,22 +207,45 @@ export function Result({ app }) {
             lowLabel="Tidak tepat" highLabel="Sangat tepat" meta={{ caseType: c.type, caseKey: c.key }} />
         )}
 
-        {TESTING_MODE && (
-          <p className="caption muted span-all" style={{ margin: 0 }}>Mode beta: naskah ini masih dalam tahap penyempurnaan. Sebelum digunakan, sesuaikan bagian dalam [kurung siku] dengan situasi yang sebenarnya.</p>
-        )}
-
         <Section className="r-script" title="Naskah percakapan" open={open.script} onToggle={() => toggle('script')}>
-          <div className="soft small" style={{ color: 'var(--text-2)' }}>{c.styleNote}</div>
-          {c.script.map((s, i) => (
-            <div key={s.title} style={{ display: 'flex', gap: 12 }}>
-              <span className="step-num">{i + 1}</span>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>{s.title}</span>
-                <span style={{ fontSize: '.9375rem', lineHeight: 1.5 }}>{s.text}</span>
-              </div>
+          {c.bookScript && (
+            <div className="seg" role="tablist" aria-label="Versi naskah">
+              <button role="tab" aria-selected={version === 'mine'} className={version === 'mine' ? 'on' : ''} onClick={() => setVersion('mine')}>Untuk {first}</button>
+              <button role="tab" aria-selected={version === 'book'} className={version === 'book' ? 'on' : ''} onClick={() => { setVersion('book'); track('book_version_viewed', { situation: m.rescue?.situation }); }}>Versi buku</button>
             </div>
-          ))}
-          <button className="btn" style={{ marginTop: 4 }} onClick={app.startLive}><Play />Buka Poin Kunci</button>
+          )}
+          {version === 'book' && c.bookScript ? (
+            <>
+              <div className="soft small" style={{ color: 'var(--text-2)' }}>Naskah dari {c.bookScript.chapter} buku Panduan Lengkap Mengelola Karyawan Bermasalah. Versi ini sama untuk setiap orang. Naskah di tab “Untuk {first}” sudah disesuaikan dengan situasi, penyebab, dan karakternya.</div>
+              {c.bookScript.parts.map((s, i) => (
+                <div key={s.title + i} style={{ display: 'flex', gap: 12 }}>
+                  <span className="step-num">{i + 1}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {s.title && <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>{s.title}</span>}
+                    <span style={{ fontSize: '.9375rem', lineHeight: 1.5 }}>{s.text}</span>
+                  </div>
+                </div>
+              ))}
+            </>
+          ) : (
+            <>
+              <div className="soft small" style={{ color: 'var(--text-2)' }}>{c.tailor ?? c.styleNote}</div>
+              {editable && <p className="caption muted" style={{ margin: 0 }}>Ketuk bagian yang disorot untuk mengisinya dengan situasi yang sebenarnya.</p>}
+              {c.script.map((s, i) => (
+                <div key={s.title} style={{ display: 'flex', gap: 12 }}>
+                  <span className="step-num">{i + 1}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                    <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>{s.title}</span>
+                    <ScriptText part={s} fills={fills} onFill={editable ? app.setFill : null} />
+                  </div>
+                </div>
+              ))}
+              <div className="row" style={{ marginTop: 4, gap: 10, flexWrap: 'wrap' }}>
+                <button className="btn" onClick={app.startLive}><Play />Buka Poin Kunci</button>
+                <button className="btn outline" onClick={copyScript}>{copied ? 'Naskah tersalin' : 'Salin naskah'}</button>
+              </div>
+            </>
+          )}
         </Section>
 
         <section className="card pad r-diag" style={{ display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }} aria-labelledby="mean-title">
@@ -294,7 +357,7 @@ export function Live({ app }) {
           {c.script.map((s, i) => (
             <div key={s.title} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span className="caption strong" style={{ color: 'var(--live-accent)' }}>{i + 1}. {s.title}</span>
-              <span style={{ fontSize: '1rem', lineHeight: 1.55 }}>{s.text}</span>
+              <span style={{ fontSize: '1rem', lineHeight: 1.55 }}>{filledText(s, app.member.case.fills)}</span>
             </div>
           ))}
         </div>

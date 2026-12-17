@@ -23,7 +23,7 @@ export default function RatingCard({ askKey, kind, question, hint, scale = 5, me
     <section className={`rating-card ${className}`} aria-label="Beri penilaian">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Masukan beta</span>
+          <span className="caption strong" style={{ color: 'var(--primary-pressed)' }}>Masukan singkat</span>
           <span className="strong" style={{ fontSize: '.9375rem' }}>{question}</span>
           {hint && <span className="caption muted">{hint}</span>}
         </div>

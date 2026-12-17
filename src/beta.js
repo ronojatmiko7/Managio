@@ -9,6 +9,9 @@ const K = { tester: 'managio.tester.v1', queue: 'managio.feedbackQueue.v1', aske
 const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage optional */ } };
 
+// 62xxxxxxxxxx form (same rule as normalizeWa in access.js, kept here to avoid an import cycle)
+const normalizeWa = (v) => { let d = String(v ?? '').replace(/\D/g, ''); if (d.startsWith('0')) d = `62${d.slice(1)}`; else if (d.startsWith('8')) d = `62${d}`; return d; };
+
 // Where this browser first came from (e.g. 'ebook'), set by captureDeepLink in rescue.js
 const readSrc = () => { try { return localStorage.getItem('managio.src.v1') || null; } catch { return null; } };
 
@@ -30,13 +33,13 @@ export const getTester = () => read(K.tester, null);
 export const saveTester = (t) => write(K.tester, t);
 export const clearTester = () => { try { localStorage.removeItem(K.tester); } catch { /* storage optional */ } };
 
-export async function registerTester({ name, email, jobTitle = '', company = '' }) {
-  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), jobTitle: jobTitle.trim(), company: company.trim(), joinedAt: new Date().toISOString(), src: readSrc() };
+export async function registerTester({ name, email, jobTitle = '', whatsapp = '' }) {
+  const tester = { id: randomId(), name: name.trim(), email: email.trim().toLowerCase(), jobTitle: jobTitle.trim(), whatsapp: normalizeWa(whatsapp), joinedAt: new Date().toISOString(), src: readSrc() };
   write(K.tester, tester);
   try {
-    await insert('managio_beta_testers', { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, company: tester.company || null, user_agent: navigator.userAgent.slice(0, 400) });
+    await insert('managio_beta_testers', { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, whatsapp: tester.whatsapp || null, user_agent: navigator.userAgent.slice(0, 400) });
   } catch {
-    queue({ table: 'managio_beta_testers', row: { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, company: tester.company || null } });
+    queue({ table: 'managio_beta_testers', row: { tester_id: tester.id, name: tester.name, email: tester.email, job_title: tester.jobTitle || null, whatsapp: tester.whatsapp || null } });
   }
   return tester;
 }

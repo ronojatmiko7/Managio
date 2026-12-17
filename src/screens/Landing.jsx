@@ -3,6 +3,8 @@ import { registerTester } from '../beta.js';
 import { sendSignInLink } from '../sync.js';
 import { track } from '../beta.js';
 import { LP_SITUATION_KEY } from '../rescue.js';
+import { validWa } from '../access.js';
+import { PRICE_LABEL, SCALEV_CHECKOUT_URL } from '../config.js';
 import { Logo, Lifebuoy, CheckCircle, Doc, Chat, Calendar, Warning, Play } from '../components/Icons.jsx';
 
 // All copy on this page comes from "Managio_naskah_landing_page_revisi.md", word for word.
@@ -70,7 +72,7 @@ export default function Landing() {
               <span className="lp-kicker"><span className="ico"><Lifebuoy size={14} /></span>Panduan praktis untuk manajer</span>
               <h1 className="lp-title">Bingung harus bicara apa saat anggota tim bermasalah? Managio membantu Anda menemukan kata-kata yang tepat.</h1>
               <p className="lp-sub">Pilih situasi yang sedang Anda hadapi, jawab beberapa pertanyaan singkat tentang anggota tim, lalu dapatkan panduan percakapan yang sesuai dengan kondisinya. Gunakan sebagai bekal untuk memulai pembicaraan hari ini.</p>
-              <span className="lp-badge">Program beta · akses gratis selamanya bagi beta tester</span>
+              <span className="lp-badge">Kasus pertama gratis · akses selamanya {PRICE_LABEL}</span>
 
               <div className="lp-pick" id="pilih" ref={pickRef} style={{ scrollMarginTop: 16 }}>
                 <h2>Situasi apa yang sedang Anda hadapi dengan anggota tim?</h2>
@@ -99,7 +101,7 @@ export default function Landing() {
                   </div>
                 )}
 
-                {showForm && <div ref={formRef}><BetaSignup /></div>}
+                {showForm && <div ref={formRef}><Signup /></div>}
               </div>
             </section>
 
@@ -165,13 +167,17 @@ export default function Landing() {
         </section>
 
         <section className="tint" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 24, borderRadius: 20 }}>
-          <span className="founder" style={{ alignSelf: 'flex-start' }}>Founding Member</span>
-          <h2 className="h1">Akses gratis selamanya selama Anda menjadi beta tester</h2>
-          <p className="body" style={{ color: 'var(--text-2)' }}>Sebagai beta tester, Anda mendapatkan akses ke seluruh fitur Managio tanpa biaya dan tanpa batas waktu, termasuk fitur baru yang dirilis selama program berlangsung. Kami hanya meminta Anda sesekali memberikan masukan singkat agar Managio dapat terus dikembangkan.</p>
+          <span className="founder" style={{ alignSelf: 'flex-start' }}>Harga</span>
+          <h2 className="h1">{PRICE_LABEL} sekali bayar, untuk selamanya</h2>
+          <p className="body" style={{ color: 'var(--text-2)' }}>Coba kasus pertama Anda tanpa biaya. Jika naskahnya membantu, bayar satu kali dan pakai Managio untuk seluruh anggota tim, kapan pun masalah berikutnya muncul. Tidak ada biaya bulanan, dan semua fitur baru ikut Anda dapatkan.</p>
           <div className="chips">
-            {['Jumlah sesi dan anggota tim tanpa batas', 'Panduan untuk menangani kinerja yang menurun maupun mengapresiasi kinerja yang baik', 'Akses ke fitur Belajar saat tersedia'].map((t) => <span key={t} className="chip on-tint wrap">{t}</span>)}
+            {['Kasus dan anggota tim tanpa batas', 'Naskah untuk 12 situasi dari buku Mengelola Karyawan Bermasalah', 'Semua fitur baru tanpa biaya tambahan'].map((t) => <span key={t} className="chip on-tint wrap">{t}</span>)}
           </div>
-          <a href="#pilih" className="btn" style={{ textDecoration: 'none', alignSelf: 'flex-start', padding: '0 28px' }} onClick={toPick}>Mulai dengan memilih situasi Anda</a>
+          <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+            <a href="#pilih" className="btn" style={{ textDecoration: 'none', padding: '0 28px' }} onClick={toPick}>Coba kasus pertama gratis</a>
+            {SCALEV_CHECKOUT_URL && <a href={SCALEV_CHECKOUT_URL} className="btn outline" style={{ textDecoration: 'none', padding: '0 28px' }} target="_blank" rel="noreferrer" onClick={() => track('checkout_clicked', { from: 'landing' })}>Langsung beli akses selamanya</a>}
+          </div>
+          <span className="caption muted">Pembayaran lewat Scalev: QRIS, e-wallet, atau virtual account. Pakai email yang sama dengan akun Managio Anda agar akses langsung aktif.</span>
         </section>
 
         <div className="lp-trust">
@@ -196,30 +202,31 @@ export default function Landing() {
   );
 }
 
-// Signup on the landing page: same beta registration as inside the app
-function BetaSignup() {
+// Signup on the landing page: same registration as inside the app
+function Signup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [jobTitle, setJobTitle] = useState('');
-  const [company, setCompany] = useState('');
-  const valid = name.trim() && jobTitle.trim() && company.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const [whatsapp, setWhatsapp] = useState('');
+  const valid = name.trim() && jobTitle.trim() && validWa(whatsapp) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const submit = async (e) => {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
-    await registerTester({ name, email, jobTitle, company });
+    await registerTester({ name, email, jobTitle, whatsapp });
+    track('signup');
     await sendSignInLink(email).catch(() => {});
     window.location.hash = '#/';
     window.location.reload();
   };
   return (
     <form className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 14, borderTop: '1px solid var(--divider)' }} onSubmit={submit}>
-      <span className="strong">Daftar sebagai beta tester dan dapatkan akses gratis selamanya</span>
+      <span className="strong">Buat akun dan selesaikan kasus pertama Anda tanpa biaya</span>
       <label className="field">Nama<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama lengkap Anda" autoComplete="name" required /></label>
       <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required /></label>
       <label className="field">Jabatan<input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Contoh: Area Manager" autoComplete="organization-title" required /></label>
-      <label className="field">Perusahaan<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Nama perusahaan" autoComplete="organization" required /></label>
+      <label className="field">Nomor WhatsApp<input type="tel" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Contoh: 0812 3456 7890" autoComplete="tel" required /></label>
       <button type="submit" className="btn sos" disabled={!valid || busy}>{busy ? 'Menyimpan…' : 'Daftar dan buka Managio'}</button>
       <span className="caption muted">Informasi yang Anda masukkan digunakan untuk membuat akun dan menyediakan layanan Managio. Data anggota tim yang Anda simpan akan terhubung dengan akun Anda sehingga dapat diakses dari perangkat lain. Kami tidak menjual atau menggunakan data tersebut untuk tujuan di luar penyediaan layanan tanpa persetujuan Anda.</span>
     </form>

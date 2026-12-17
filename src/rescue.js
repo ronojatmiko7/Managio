@@ -154,7 +154,7 @@ export const SITUATIONS = [
   },
   // Situations added with the ebook (Dec 2026); each one is a chapter of the book
   { id: 'genz', label: 'Anggota tim muda yang sulit mengikuti aturan atau cara kerja tim', problem: 2, phrase: 'cara mengikuti aturan dan cara kerja tim', short: 'sulit mengikuti aturan', book: BOOK.bab3 },
-  { id: 'senior', label: 'Anggota tim senior yang menolak cara kerja baru', problem: 2, phrase: 'kesediaan menjalankan cara kerja yang baru', short: 'menolak perubahan', book: BOOK.bab4 },
+  { id: 'senior', label: 'Anggota tim senior yang menolak cara kerja baru', problem: 2, phrase: 'kesediaan menjalankan cara kerja yang baru', short: 'menolak perubahan', book: BOOK.bab4, address: 'senior' },
   { id: 'toxic', label: 'Hasil kerjanya bagus, tetapi sikapnya merusak suasana tim', problem: 2, phrase: 'sikap dan cara berinteraksi dengan rekan kerja', short: 'sikap merusak suasana tim', book: BOOK.bab5, hrd: true },
   { id: 'complain', label: 'Sering mengeluh, membawa drama, atau membentuk kubu', problem: 2, phrase: 'kebiasaan mengeluh dan cara menyampaikan masalah', short: 'sering mengeluh', book: BOOK.bab11 },
   { id: 'mismatch', label: 'Laporan dan klaimnya tidak sesuai dengan data', problem: 3, phrase: 'kesesuaian laporan kerja dengan data', short: 'laporan tidak sesuai data', book: BOOK.bab12, hrd: true },
@@ -300,7 +300,7 @@ export function rescueNotes(rescue) {
   const s = situationOf(rescue.situation);
   if (s.tip) notes.push(s.tip);
   Object.entries(rescue.extras ?? {}).forEach(([k, v]) => { const n = EXTRA_QUESTIONS[k].notes[v]; if (n) notes.push(n); });
-  if (s.book) notes.push(bookNote(s.book));
+  if (s.book && s.investigate) notes.push(bookNote(s.book)); // other chapters show in the script's "Versi buku" tab
   if (s.hrd) notes.push(HRD_NOTE);
   return notes;
 }

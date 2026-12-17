@@ -468,3 +468,14 @@ button:disabled, .btn:disabled { cursor: not-allowed; opacity: .55; }
 .opt-chip { min-height: 40px; padding: 8px 14px; border-radius: var(--radius-pill); border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .875rem; font-weight: 500; text-align: left; cursor: pointer; }
 .opt-chip[aria-pressed="true"] { background: var(--primary-tint); border-color: var(--primary); color: var(--primary-pressed); font-weight: 600; }
 .field textarea { font: inherit; }
+
+/* Script brackets filled in place */
+.fill-blank { font: inherit; font-size: .9375rem; color: var(--primary-pressed); background: #FBE7A6; border: none; border-bottom: 1.5px dashed var(--primary-pressed); border-radius: 4px; padding: 1px 4px; margin: 0 1px; max-width: 100%; }
+.fill-blank::placeholder { color: #7A5B00; opacity: .9; }
+.fill-blank.filled { background: var(--primary-tint); border-bottom-style: solid; color: var(--text-1, inherit); font-weight: 600; }
+.fill-blank:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* Two-way switch: "Untuk Dika" / "Versi buku" */
+.seg { display: inline-flex; align-self: flex-start; background: var(--cream2, #f1efe9); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: none; background: none; font: inherit; font-size: .875rem; font-weight: 600; color: var(--text-2); padding: 7px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+.seg button.on { background: var(--surface, #fff); color: var(--primary-pressed); box-shadow: 0 1px 3px rgba(0,0,0,.12); }

@@ -5,7 +5,9 @@ import { PAYWALL_ENABLED } from './config.js';
 import Sidebar from './components/Sidebar.jsx';
 import { Login, Culture, AuthLayout } from './screens/Onboarding.jsx';
 import { Team, Soon, Profile, Account, AddMember, BottomNav } from './screens/Team.jsx';
-import { Paywall, Situation, Picker, Quiz, Result, Live } from './screens/Case.jsx';
+import { Situation, Picker, Quiz, Result, Live } from './screens/Case.jsx';
+import { Paywall, Paid } from './screens/Paywall.jsx';
+import { getCachedAccess, fetchAccess } from './access.js';
 import { Followup, Done, Escalate, SpGuide } from './screens/Followup.jsx';
 import Landing from './screens/Landing.jsx';
 import Feedback from './screens/Feedback.jsx';
@@ -15,7 +17,7 @@ import { getTester, saveTester, clearTester, flushQueue, track, firstTime } from
 import { supabase, completeEmailLinkFromUrl, sendSignInLink, pullUserData, pushUserData, signOut, getLocalUpdatedAt, setLocalUpdatedAt } from './sync.js';
 
 const NAV_SCREENS = ['team', 'learn', 'progress'];
-const NO_SIDEBAR = ['login', 'culture', 'live'];
+const NO_SIDEBAR = ['login', 'culture', 'live', 'paid'];
 const CONTENT_W = {
   team: '1080px', result: '1080px', profile: '1000px',
   learn: '600px', progress: '600px', paywall: '560px', situation: '640px', picker: '600px', quiz: '600px',
@@ -24,6 +26,16 @@ const CONTENT_W = {
 const STORAGE_KEY = 'managio.myTeam.v1';
 // A link from the ebook (?kasus=…&src=ebook) is read before the first render
 captureDeepLink();
+// Scalev's post-payment redirect: /?bayar=berhasil (it only shows a message; the webhook grants access)
+const PAID_RETURN = (() => {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('bayar') !== 'berhasil') return false;
+    url.searchParams.delete('bayar');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    return true;
+  } catch { return false; }
+})();
 const REGISTER_KEY = 'managio.register.v1';
 
 // The team is cached in this browser and, once the manager signs in, synced to their Managio account.
@@ -43,7 +55,8 @@ const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?
 export default function App() {
   const [view, setView] = useState(() => (window.location.hash === '#/landing' ? 'landing' : 'app'));
   // Returning beta testers skip signup and land on their team
-  const [screen, setScreen] = useState(() => (getTester() ? 'team' : 'login'));
+  const [screen, setScreen] = useState(() => (PAID_RETURN ? 'paid' : getTester() ? 'team' : 'login'));
+  const [access, setAccess] = useState(getCachedAccess);
   const [register, setRegister] = useState(loadRegister);
   const [plan, setPlan] = useState('monthly');
   const [mode, setMode] = useState('mine'); // 'mine' | 'example'
@@ -101,6 +114,13 @@ export default function App() {
 
   // On sign-in: take the newer of the account copy and this browser's copy
   const userId = session?.user?.id ?? null;
+
+  // Access beyond the first free case: Founding Members by tester id, buyers by signed-in email
+  const refreshAccess = () => fetchAccess(getTester()?.id).then(setAccess).catch(() => {});
+  useEffect(() => { refreshAccess(); }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (access.access && screen === 'paywall') navigate('team', true);
+  }, [access.access]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!userId) { setSyncState('off'); return undefined; }
     let cancelled = false;
@@ -201,11 +221,14 @@ export default function App() {
     if (firstTime('first-script')) track('first_script_generated', props);
     go('result');
   };
+  // The first case is free; a second case needs access
+  const locked = () => PAYWALL_ENABLED && !access.access && latest.current.myMembers.some((m) => m.case);
+  const toPaywall = (from) => { track('paywall_shown', { from }); go('paywall'); };
   const beginQuiz = (id, type) => { setMemberId(id); setCaseType(type); setQ(0); setAnswers([]); go('quiz'); };
 
   const app = {
     screen, go, register, setRegister, plan, setPlan, formal: register === 'formal',
-    session, syncState,
+    session, syncState, access, refreshAccess,
     canInstall: Boolean(installEvent),
     showInstallCard: Boolean(installEvent) && !installDismissed,
     install: async () => {
@@ -227,15 +250,16 @@ export default function App() {
     members: mode === 'mine' ? myMembers : exampleMembers,
 
     // Session entry points
-    startSession: (type) => { setPresetMember(null); setCaseType(type); go(PAYWALL_ENABLED ? 'paywall' : 'picker'); },
-    openSituation: (id = null) => { setPresetMember(id); go('situation'); },
+    startSession: (type) => { if (locked()) { toPaywall('session'); return; } setPresetMember(null); setCaseType(type); go('picker'); },
+    openSituation: (id = null) => { if (locked()) { toPaywall('situation'); return; } setPresetMember(id); go('situation'); },
     pickSituation: (type) => (presetMember ? beginQuiz(presetMember, type) : app.startSession(type)),
     pickMember: (id) => beginQuiz(id, caseType),
 
     // Painkiller flow: one situation question, four taps, then the script
     rescue,
-    startRescue: () => { setRescue({ situation: null, answers: [], extras: {} }); track('rescue_started'); go('rescue'); },
+    startRescue: () => { if (locked()) { toPaywall('rescue'); return; } setRescue({ situation: null, answers: [], extras: {} }); track('rescue_started'); go('rescue'); },
     pickRescue: (id) => {
+      if (locked()) { toPaywall('pick'); return; }
       track('situation_selected', { situation: id });
       // Suspected dishonesty skips the four taps: it is handled the same way for everyone
       if (isInvestigation(id)) { finishRescue({ situation: id, answers: [0, 0, 0, 0], extras: {} }); return; }
@@ -284,6 +308,8 @@ export default function App() {
     },
     deleteMember: (id) => { setMyMembers((ms) => ms.filter((m) => m.id !== id)); go('team'); },
     saveNote: (id, note) => updateMember(id, { note }),
+    // What the manager typed into a [bracket] of the script, kept per case
+    setFill: (key, value) => updateMember(memberId, (m) => ({ case: { ...m.case, fills: { ...(m.case.fills ?? {}), [key]: value } } })),
     resetMyTeam: () => { setMyMembers([]); go('team'); },
 
     // Plan and follow-up
@@ -330,6 +356,7 @@ export default function App() {
     learn: <Soon kind="learn" />,
     progress: <Soon kind="progress" />,
     paywall: <Paywall app={app} />,
+    paid: <Paid app={app} />,
     situation: <Situation app={app} />,
     rescue: <Rescue app={app} />,
     rescueQuiz: <RescueQuiz app={app} />,
@@ -349,7 +376,7 @@ export default function App() {
   // Guard: screens that need a member fall back to the team list
   const needsMember = ['quiz', 'result', 'live', 'profile', 'followup', 'done', 'escalate', 'spGuide'];
   const current = needsMember.includes(screen) && !member ? 'team' : screen === 'rescueQuiz' && !rescue.situation ? 'rescue' : screen;
-  const isAuth = current === 'login' || current === 'culture';
+  const isAuth = current === 'login' || current === 'culture' || current === 'paid';
 
   return (
     <div className="shell">
