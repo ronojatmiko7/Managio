@@ -151,6 +151,36 @@ export const SITUATION_SCRIPTS = {
   },
 
   // Bab 12
+  // Book, Bab 11 ("Karyawan yang penuh drama pribadi"): empathy with a professional boundary
+  personal: {
+    default: {
+      open: '“{name}, saya ingin bicara sekitar 15 menit. Beberapa minggu ini saya melihat {you} sedang menghadapi masa yang berat, dan saya juga melihat dampaknya pada pekerjaan.”',
+      close: '“Terima kasih sudah terbuka. Kalau ada perubahan, langsung kabari saya. Kita bertemu lagi pada [tanggal].”',
+      cueOpen: 'Mulai dengan empati yang tulus, lalu sampaikan bahwa Anda juga perlu membahas dampaknya pada pekerjaan.',
+      facts: 'Dalam [periode] terakhir, {you} [jumlah] kali terlambat atau izin mendadak, misalnya pada [tanggal]. Beberapa pekerjaan juga tertunda, seperti [contoh], sehingga rekan tim harus menutupinya.',
+      ask: '“Saya ikut sedih mendengar kesulitan yang {you} alami. Agar saya bisa membantu dengan tepat, dukungan apa yang paling {you} butuhkan supaya pekerjaan tetap berjalan?”',
+      objection: ['Jika ia merasa tidak dipahami', '“Saya memahami situasi {you} tidak mudah. Sebagai atasan, tanggung jawab saya adalah memastikan pekerjaan tetap berjalan. Jika masalah ini terus memengaruhi kehadiran {you}, saya harus memperlakukannya sebagai masalah disiplin dan kinerja.”'],
+      add: ['Bantuan profesional', '“Untuk urusan pribadinya, saya sarankan {you} memanfaatkan [layanan konseling, Employee Assistance Program, atau HRD]. Saya bisa membantu menghubungkan {you} dengan HRD.”'],
+      agree: '“Selama [periode], kita sepakati [jam kerja, cara mengajukan izin, atau target output]. Kita cek bersama setiap [hari]. Jika belum membaik, kita lanjutkan dengan rencana perbaikan kinerja yang berfokus pada kehadiran dan output.”',
+      cueAsk: 'Tunjukkan empati, lalu tanyakan dukungan apa yang ia butuhkan agar pekerjaannya tetap berjalan.',
+      cueAgree: 'Sepakati aturan kehadiran atau output untuk periode tertentu, arahkan ke HRD atau konseling, dan tetapkan jadwal check-in.',
+    },
+  },
+  // Book, Bab 11 ("Ketika karyawan mulai berpolitik dan membentuk kubu"): face the informal leader with data
+  politics: {
+    default: {
+      open: '“{name}, saya ingin bicara empat mata sekitar 20 menit tentang dinamika tim belakangan ini. Saya membawa beberapa catatan, dan saya juga ingin mendengar pandangan {you}.”',
+      close: '“Terima kasih sudah mendengarkan. Pengaruh {you} di tim ini besar, dan saya ingin pengaruh itu dipakai untuk menyatukan tim. Kita bicara lagi pada [tanggal].”',
+      cueOpen: 'Ajak bicara empat mata di ruang tertutup dengan nada tenang, lalu sampaikan bahwa Anda membawa catatan.',
+      facts: 'Dalam [periode] terakhir, saya mendapat informasi bahwa {you} [perilaku, misalnya membahas keputusan promosi di luar forum resmi] kepada [siapa], misalnya pada [tanggal]. Akibatnya, [dampak, misalnya dua kelompok di tim enggan bekerja sama].',
+      ask: '“Bagaimana {you} melihat situasi ini? Apa yang membuat {you} merasa perlu membahasnya di luar forum resmi?”',
+      objection: ['Jika ia menyangkal', '“Yang saya bahas adalah dampaknya pada tim, dan dampak itu perlu berhenti. Jika ada keberatan tentang sebuah keputusan, sampaikan langsung kepada saya, dan saya akan menjelaskan alasannya berdasarkan data.”'],
+      add: ['Transparansi', '“Mulai bulan ini, keputusan tentang [promosi, proyek, atau pembagian kerja] akan saya umumkan bersama alasan dan datanya, sehingga tidak ada lagi ruang untuk kabar yang simpang siur.”'],
+      agree: '“Mulai hari ini, keberatan tentang keputusan tim {you} sampaikan langsung kepada saya atau di rapat tim. Saya akan memantau perubahannya sampai [tanggal]. Jika perilaku ini berulang, saya akan melibatkan HRD.”',
+      cueAsk: 'Tanyakan pandangannya dan alasan ia membahas keputusan di luar forum resmi. Dengarkan sampai selesai.',
+      cueAgree: 'Sepakati saluran resmi untuk keberatan, umumkan keputusan berikutnya bersama datanya, dan tetapkan tanggal tinjauan.',
+    },
+  },
   mismatch: {
     default: {
       open: '“{name}, saya ingin meluangkan 15 menit untuk mencocokkan laporan {you} dengan data yang kita miliki. Tujuannya agar laporan tim kita akurat.”',

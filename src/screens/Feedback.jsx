@@ -64,14 +64,14 @@ export default function Feedback({ app }) {
       </fieldset>
 
       <label className="field">
-        Review jujur Anda
+        Ulasan Anda
         <textarea className="note" rows={5} value={comment} onChange={(e) => setComment(e.target.value)}
           placeholder="Contoh: panduan percakapan untuk anggota tim yang tidak sependapat terasa terlalu panjang saat digunakan." />
       </label>
       <span className="caption muted">Hindari menyebut nama anggota tim Anda.</span>
       <label className="consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span className="small" style={{ color: 'var(--text-2)' }}>Saya bersedia nama, jabatan, dan perusahaan saya ditampilkan bersama review ini sebagai testimoni di landing page Managio.</span>
+        <span className="small" style={{ color: 'var(--text-2)' }}>Saya menyetujui nama, jabatan, dan perusahaan saya ditampilkan bersama review ini sebagai testimoni di landing page Managio.</span>
       </label>
       <button type="submit" className="btn" disabled={!ready}>Kirim masukan</button>
     </form>

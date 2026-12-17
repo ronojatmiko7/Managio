@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BackButton } from './Team.jsx';
 import { Circle } from '../components/Icons.jsx';
-import { SITUATIONS, RESCUE_QUESTIONS, EXTRA_QUESTIONS, nextExtra, MAX_EXTRA_ROUNDS, rescueSummary, isInvestigation } from '../rescue.js';
+import { SITUATIONS, RESCUE_QUESTIONS, EXTRA_QUESTIONS, nextExtra, MAX_EXTRA_ROUNDS, rescueSummary, skipsTaps } from '../rescue.js';
 import { WA_NUMBER } from '../config.js';
 
 const TOTAL = RESCUE_QUESTIONS.length + 1; // the situation question plus four taps
@@ -169,7 +169,7 @@ export function FitCheck({ app, className = '' }) {
             ))}
           </div>
         </div>
-        {!isInvestigation(r.situation) && RESCUE_QUESTIONS.map((q, qi) => (
+        {!skipsTaps(r.situation) && RESCUE_QUESTIONS.map((q, qi) => (
           <div key={q.key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="caption strong muted">{q.q}</span>
             <div className="opt-chips">
@@ -208,7 +208,7 @@ export function FitCheck({ app, className = '' }) {
     return card(
       <>
         <h2 id="fit-title" className="h2">Naskah sudah diperbarui. Apakah sekarang lebih pas?</h2>
-        <p className="body" style={{ margin: 0, fontSize: '.9375rem', color: 'var(--text-2)' }}>Jawaban tambahan Anda masuk ke naskah dan ke catatan tambahan di atas.</p>
+        <p className="body" style={{ margin: 0, fontSize: '.9375rem', color: 'var(--text-2)' }}>Jawaban tambahan Anda digunakan untuk menyesuaikan naskah dan catatan tambahan.</p>
         <div className="row">
           <button className="btn" onClick={() => settle('ya_setelah_tambahan')}>Ya, lebih pas</button>
           <button className="btn outline" onClick={() => { app.trackFit('belum_setelah_tambahan'); nextRound(); }}>Belum</button>
@@ -220,7 +220,7 @@ export function FitCheck({ app, className = '' }) {
   // human fallback
   return card(
     <>
-      <h2 id="fit-title" className="h2">Situasi ini layak dibahas langsung.</h2>
+      <h2 id="fit-title" className="h2">Managio belum menemukan naskah yang cukup sesuai.</h2>
       <p className="body" style={{ margin: 0, fontSize: '.9375rem', color: 'var(--text-2)' }}>Kirim ringkasan kasus ini ke Rono lewat WhatsApp. Ringkasan berisi situasi dan jawaban Anda, tanpa nama siapa pun.</p>
       <a className="btn" style={{ textDecoration: 'none' }} href={waLink(`Halo Pak Rono, saya pakai Managio dan naskahnya belum cocok untuk situasi ini:\n\n${rescueSummary(r)}`)} target="_blank" rel="noreferrer" onClick={() => app.trackFit('minta_bantuan')}>Kirim ringkasan lewat WhatsApp</a>
       <button className="btn ghost" onClick={() => settle('ya_apa_adanya')}>Saya pakai naskah ini dulu</button>

@@ -5,7 +5,7 @@ import { getTester, track } from '../beta.js';
 
 const INCLUDED = [
   'Kasus dan anggota tim tanpa batas',
-  'Naskah untuk 12 situasi dari buku Mengelola Karyawan Bermasalah',
+  'Naskah untuk berbagai situasi kerja, termasuk kasus-kasus dari buku Mengelola Karyawan Bermasalah',
   'Rencana aksi, Poin Kunci, dan panduan SP bersama HRD',
   'Semua fitur baru tanpa biaya tambahan',
 ];
